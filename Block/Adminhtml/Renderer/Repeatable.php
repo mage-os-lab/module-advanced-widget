@@ -145,16 +145,23 @@ class Repeatable extends Template implements FormElementRenderer
     {
         if (is_array($this->getElement()->getValue())) {
             $rows = $this->getElement()->getValue();
+            $productFields = [];
+            foreach ((array)$this->getRows() as $fieldName => $fieldData) {
+                if (is_array($fieldData) && ($fieldData['type'] ?? null) === 'product') {
+                    $productFields[] = $fieldName;
+                }
+            }
             foreach ($rows as $index => $row) {
-                foreach ($row as $key => $value) {
-                    if (isset($row[$key]) && $row[$key] !== "" && strpos($key, "product") === 0) {
+                foreach ($productFields as $key) {
+                    if (isset($row[$key]) && $row[$key] !== "") {
                         try {
                             $product = $this->productRepository->getById((int)$row[$key]);
                             $rows[$index][$key . "_sku"] = $product->getSku();
                             $rows[$index][$key . "_name"] = $product->getName();
                             $rows[$index][$key . "_image"] = $this->imageHelper->init($product, 'product_listing_thumbnail')->getUrl();
                         } catch (\Exception $e) {
-                            unset($rows[$index]);
+                            // Keep the row: the product preview stays empty and the row can still be edited or removed
+                            continue;
                         }
                     }
                 }
