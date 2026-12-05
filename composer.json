@@ -11,6 +11,12 @@
         "magento/module-page-builder": "^2.0",
         "mage-os/module-page-builder-widget": "*"
     },
+    "repositories": [
+        {
+            "type": "composer",
+            "url": "https://repo.mage-os.org/"
+        }
+    ],
     "authors": [
         {
             "name": "Davide Lunardon",
