@@ -69,6 +69,19 @@ class RowsFieldTest extends TestCase
     }
 
     /**
+     * Test "Edit Row" is a button, which the keyboard can press too
+     */
+    public function testEditRowIsAButton(): void
+    {
+        $template = $this->configOf([
+            'title' => ['label' => 'Title', 'type' => 'text'],
+            'note' => ['label' => 'Note', 'type' => 'text', 'preview' => false],
+        ])['rowTemplate'];
+
+        $this->assertMatchesRegularExpression('/<button type="button" class="[^"]*mageos-rows-edit"/', $template);
+    }
+
+    /**
      * Test "Add Products" is offered for rows with a product field only
      */
     public function testAddProductsIsOfferedForRowsWithAProductFieldOnly(): void

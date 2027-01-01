@@ -121,6 +121,7 @@ A major version: widget templates and code built on 1.x may need changes (see "U
   `ViewModel\ProductData::getProductById()` takes the image keys to resize as an optional second argument.
 - **Templates that print a WYSIWYG parameter without `getHtml()` / `getRowHtml()` may need an update.** With Magento's new media gallery, images inserted into a WYSIWYG widget field are now stored as `{{media url="..."}}` (static URLs are no longer forced in every editor). Only the helpers (or Magento's page/block filter) turn the directive into a URL; `html_entity_decode($block->getData('content'))` prints it as text. Values saved before are not affected. See the README, "WYSIWYG".
 ### Fixed
+- "Edit Row" could not be opened with the keyboard: its gear was an `<i>` that only reacted to clicks. It is a button now.
 - All rows of a parameter were lost on save when one text had about 8,000 characters or more. Rows that can't be encoded now
   stop the save with an error.
 - A product chosen or deleted in the "Edit Row" modal changed the row at once, also when the modal was closed without saving.

@@ -83,8 +83,9 @@ $parameterName = $block->getData('parameterName');
             <span><?= $escaper->escapeHtml(__('Delete')) ?></span>
         </button>
         <?php if ($editModalActive): ?>
-        <i class="icon-admin-pagebuilder-systems mageos-rows-edit" role="button" tabindex="0"
-           title="<?= $escaper->escapeHtmlAttr(__('Edit Row')) ?>"></i>
+        <button type="button" class="icon-admin-pagebuilder-systems mageos-rows-edit"
+                title="<?= $escaper->escapeHtmlAttr(__('Edit Row')) ?>"
+                aria-label="<?= $escaper->escapeHtmlAttr(__('Edit Row')) ?>"></button>
         <?php endif; ?>
     </td>
 </tr>

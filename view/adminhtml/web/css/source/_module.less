@@ -90,13 +90,21 @@
 //  Same size, colour and cursor as the delete icon, wherever the options form is shown (widget instance, Page Builder
 //  CMS Widget element)
 .mageos-rows-edit {
-    color: @mageos-aw-edit__color;
-    cursor: pointer;
-    display: inline-block;
-    font-size: 2rem;
-    line-height: 1;
-    margin-left: 2rem;
-    vertical-align: middle;
+    &,
+    &:hover,
+    &:focus,
+    &:active {
+        background: none;
+        border: 0;
+        color: @mageos-aw-edit__color;
+        cursor: pointer;
+        display: inline-block;
+        font-size: 2rem;
+        line-height: 1;
+        margin: 0 0 0 2rem;
+        padding: 0;
+        vertical-align: middle;
+    }
     &:hover,
     &:focus {
         color: @mageos-aw-edit-hover__color;
