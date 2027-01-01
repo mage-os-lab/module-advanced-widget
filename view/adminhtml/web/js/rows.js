@@ -10,14 +10,17 @@
  * Every row has an id that never changes (`_id`, saved with the row), so other rows can link to it (js/field/linked-rows.js).
  * `data-id` is the index of the row in this form only.
  *
+ * The row templates get `data`, the values by field name, and `rowIndex`. The index is not part of the values, because a
+ * field can be called "index" too. Templates written for 1.x use `data.index`: it is there when no field has this name.
+ *
  * The event `mageosRowsChange` is triggered on the table body when a row was added, changed in the modal or deleted
  * ({deleted: its id}).
  *
  * Events on window, for custom field components:
  * - `mageos_row_modal_edit_<htmlId>` {modal, data, index}: the modal's form is rendered (before it opens), with the
  *   row's values
- * - `mageos_row_modal_update_customfields_<htmlId>` {detail: {parameterName, index, <field>: value...}}: the modal was
- *   saved and the values were written to the row
+ * - `mageos_row_modal_update_customfields_<htmlId>` {index, detail: {<field>: value...}}: the modal was saved and the
+ *   values were written to the row (`detail` also has `index` and `parameterName`, unless a field has this name)
  */
 define([
     'jquery',
@@ -225,11 +228,12 @@ define([
              * @param {Object} [values] the stored values of the row
              */
             addItem: function (values) {
-                var data = $.extend({}, config.emptyRow, values || {}, {index: this.nextIndex});
+                var index = this.nextIndex,
+                    data = $.extend({index: index}, toMap(config.emptyRow), values || {});
 
                 data._id = rowId(data._id);
-                $container.append(rowTemplate({data: data}));
-                callComponents(data, data.index, false, null);
+                $container.append(rowTemplate({data: data, rowIndex: index}));
+                callComponents(data, index, false, null);
                 refreshFields($container.children('tr').last());
                 this.nextIndex++;
                 $container.trigger('mageosRowsChange');
@@ -255,7 +259,7 @@ define([
                 editing = {data: data, index: index, isInvalid: $row.find('.mageos-row-error').length > 0};
                 // first: it moves the editor out of the widget form, in which the browser ignores a second <form>
                 createModal();
-                $editor.html(editTemplate({data: data}));
+                $editor.html(editTemplate({data: data, rowIndex: index}));
                 $editor.children('form').mage('validation', {});
                 formErrors($editor.children('form'));
                 $(window).trigger('mageos_row_modal_edit_' + htmlId, {modal: $editor, data: data, index: index});
@@ -272,7 +276,7 @@ define([
              * @param {jQuery} $form
              */
             updateItem: function (index, $form) {
-                var values = {parameterName: config.parameterName, index: index},
+                var values = {},
                     $row;
 
                 $form.find('input, select, textarea').each(function () {
@@ -286,16 +290,16 @@ define([
                     var $input = rowInput(config.parameterName, index, field),
                         value = values[field];
 
-                    if (field === 'parameterName' || field === 'index') {
-                        return;
-                    }
                     $input.val(value);
                     if (!$input.is('textarea')) {
                         $input.attr('value', value);
                     }
                     $input.trigger({type: 'changeValue', value: value});
                 });
-                $(window).trigger('mageos_row_modal_update_customfields_' + htmlId, {detail: values});
+                $(window).trigger('mageos_row_modal_update_customfields_' + htmlId, {
+                    index: index,
+                    detail: $.extend({parameterName: config.parameterName, index: index}, values)
+                });
                 $row = $container.children('tr').filter(function () {
                     return $(this).attr('data-id') === String(index);
                 });

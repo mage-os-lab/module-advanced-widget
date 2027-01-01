@@ -59,7 +59,7 @@ define(['jquery', 'MageOS_AdvancedWidget/js/field/image-value'], function ($, re
                 var detail = values.detail;
 
                 (controls[htmlId].imageFields || []).forEach(function (name) {
-                    var $input = controls[htmlId].getRowInput(detail.index, name);
+                    var $input = controls[htmlId].getRowInput(values.index, name);
 
                     if (detail[name] !== undefined && $input.length) {
                         $input.val(detail[name]);

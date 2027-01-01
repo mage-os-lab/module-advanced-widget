@@ -117,7 +117,11 @@ class ParameterField extends Repeatable
         $name = (string)$element->getName();
 
         return str_replace(
-            $name . '[<%- data.index %>][' . $parameterName . ']',
+            // "data.index": templates written for 1.x
+            [
+                $name . '[<%- rowIndex %>][' . $parameterName . ']',
+                $name . '[<%- data.index %>][' . $parameterName . ']',
+            ],
             $name,
             parent::getRepeaterTemplate($element, $fields, $parameterName)
         );

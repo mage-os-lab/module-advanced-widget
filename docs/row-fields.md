@@ -36,6 +36,8 @@ Rules for a component:
 - Set the modal's values on `mageos_row_modal_edit_<htmlId>`, before the modal opens. The call with `isModal` comes after
   the opening animation and would overwrite what was entered meanwhile.
 - Register listeners on `window` once per table.
+- The index of the row is `rowIndex` in a template, the argument `index` of a component, and `index` next to `detail` in the event
+  `mageos_row_modal_update_customfields_<htmlId>`. Don't read `data.index` or `detail.index`: a field called `index` has its value there.
 - Find the input of a row with `control.getRowInput(index, field)`, not by its name in the whole page: "Insert Widget" keeps the
   form of the widget type chosen before, which can have a parameter with the same name.
 - Trigger `change` on the input when its value changes: `visible_if` listens to it.

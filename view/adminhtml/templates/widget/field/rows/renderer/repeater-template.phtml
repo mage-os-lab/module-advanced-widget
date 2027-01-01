@@ -13,13 +13,13 @@ $htmlName = $element->getName();
 $fields = $block->getData('fields');
 $parameterName = $block->getData('parameterName');
 ?>
-<tr data-id="<%- data.index %>"
+<tr data-id="<%- rowIndex %>"
     data-parameter-name="<?= $escaper->escapeHtmlAttr($parameterName) ?>"
     class="<?= $escaper->escapeHtmlAttr($htmlId) ?>">
     <td class="order-handle">
         <span class="icon-grid"></span>
         <input type="hidden" data-field="_id" class="widget-option" value="<%- data._id %>"
-               name="<?= /** @noEscape */ $htmlName; ?>[<%- data.index %>][_id]" />
+               name="<?= /** @noEscape */ $htmlName; ?>[<%- rowIndex %>][_id]" />
     </td>
     <?php $editModalActive = false; ?>
     <?php foreach ($fields as $fieldName => $fieldData): ?>
@@ -47,8 +47,8 @@ $parameterName = $block->getData('parameterName');
             <?php if ($fieldData['type'] === 'text'): ?>
                 <input data-field="<?= /** @noEscape */ $fieldName; ?>"
                        type="text"
-                       id="<?= /** @noEscape */ "{$fieldName}_{$htmlId}_{$fieldName}_<%- data.index %>"; ?>"
-                       name="<?= /** @noEscape */ $htmlName; ?>[<%- data.index %>][<?= /** @noEscape */ $fieldName; ?>]"
+                       id="<?= /** @noEscape */ "{$fieldName}_{$htmlId}_{$fieldName}_<%- rowIndex %>"; ?>"
+                       name="<?= /** @noEscape */ $htmlName; ?>[<%- rowIndex %>][<?= /** @noEscape */ $fieldName; ?>]"
                        value="<%- data.<?= /** @noEscape */ $fieldName; ?> %>"
                        <?php if ($isRequired): ?>
                        aria-invalid="false"
@@ -58,8 +58,8 @@ $parameterName = $block->getData('parameterName');
 
             <?php if ($fieldData['type'] === 'textarea'): ?>
                 <textarea data-field="<?= /** @noEscape */ $fieldName; ?>"
-                          id="<?= /** @noEscape */ "{$fieldName}_{$htmlId}_{$fieldName}_<%- data.index %>"; ?>"
-                          name="<?= /** @noEscape */ "{$htmlName}[<%- data.index %>][{$fieldName}]"; ?>"
+                          id="<?= /** @noEscape */ "{$fieldName}_{$htmlId}_{$fieldName}_<%- rowIndex %>"; ?>"
+                          name="<?= /** @noEscape */ "{$htmlName}[<%- rowIndex %>][{$fieldName}]"; ?>"
                           <?php if ($isRequired): ?>
                           aria-invalid="false"
                           <?php endif; ?>

@@ -240,7 +240,7 @@ define(['jquery', 'MageOS_AdvancedWidget/js/widget-fieldset'], function ($, widg
             });
             $(window).on('mageos_row_modal_update_customfields_' + htmlId, function (event, update) {
                 var $row = $('#' + htmlId + '_container').children('tr').filter(function () {
-                    return $(this).attr('data-id') === String(update.detail.index);
+                    return $(this).attr('data-id') === String(update.index);
                 });
 
                 dependents.forEach(function (field) {

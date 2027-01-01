@@ -16,26 +16,26 @@ $isModal = $block->getData('isModal');
 $isRequired = isset($fieldData['required']) && $fieldData['required'];
 $requiredClass = $isRequired ? 'required-entry _required valid' : '';
 /** The name of the field in the rows of the parameter (mage/template code for the row index) */
-$rowName = 'parameters[' . $escaper->escapeHtmlAttr($parameterName) . '][<%- data.index %>][' . $fieldName . ']';
+$rowName = 'parameters[' . $escaper->escapeHtmlAttr($parameterName) . '][<%- rowIndex %>][' . $fieldName . ']';
 ?>
 <div class="admin__product-field">
 <button type="button" class="action-default scalable primary"
         <?php if ($isModal): ?>
-        id="<?= /** @noEscape */ "edit_{$fieldName}_button_{$htmlId}_{$fieldName}_<%- data.index %>"; ?>"
+        id="<?= /** @noEscape */ "edit_{$fieldName}_button_{$htmlId}_{$fieldName}_<%- rowIndex %>"; ?>"
         <?php else: ?>
-        id="<?= /** @noEscape */ "{$fieldName}_button_{$htmlId}_{$fieldName}_<%- data.index %>"; ?>"
+        id="<?= /** @noEscape */ "{$fieldName}_button_{$htmlId}_{$fieldName}_<%- rowIndex %>"; ?>"
         <?php endif; ?>>
     <span><?= $escaper->escapeHtml(__('Select Product'));?></span>
 </button>
 <input data-field="<?= /** @noEscape */ $fieldName; ?>"
         <?php if ($isModal): ?>
-        id="edit_<?= /** @noEscape */ "{$fieldName}_{$htmlId}_{$fieldName}_<%- data.index %>"; ?>"
+        id="edit_<?= /** @noEscape */ "{$fieldName}_{$htmlId}_{$fieldName}_<%- rowIndex %>"; ?>"
         data-name="<?= /* @noEscape */ $rowName ?>"
         <?php else: ?>
-        id="<?= /** @noEscape */ "{$fieldName}_{$htmlId}_{$fieldName}_<%- data.index %>"; ?>"
+        id="<?= /** @noEscape */ "{$fieldName}_{$htmlId}_{$fieldName}_<%- rowIndex %>"; ?>"
         <?php endif; ?>
         data-type="<?= /** @noEscape */ $fieldData['type'] ?>"
-        name="<?= /** @noEscape */ $htmlName; ?>[<%- data.index %>][<?= /** @noEscape */ $fieldName; ?>]"
+        name="<?= /** @noEscape */ $htmlName; ?>[<%- rowIndex %>][<?= /** @noEscape */ $fieldName; ?>]"
         type="hidden"
         value="<%- data.<?= /** @noEscape */ $fieldName; ?> %>"
         <?php if ($isRequired): ?>

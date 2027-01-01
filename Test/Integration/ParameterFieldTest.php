@@ -201,6 +201,19 @@ class ParameterFieldTest extends TestCase
     }
 
     /**
+     * Test the index of a row is not read from its values: a parameter can be called "index"
+     */
+    public function testTheRowIndexIsNotAValue(): void
+    {
+        $config = $this->configOf($this->element(['type' => 'toggle'], '1', false, null, 'index'));
+
+        $this->assertSame('1', $config['rows'][0]['index']);
+        $this->assertStringContainsString('name="parameters[index]"', $config['rowTemplate']);
+        $this->assertStringContainsString('data-id="<%- rowIndex %>"', $config['rowTemplate']);
+        $this->assertStringNotContainsString('<%- data.index %>', $config['rowTemplate']);
+    }
+
+    /**
      * The definition of a field as Magento reads it from widget.xml
      *
      * @param string $items

@@ -35,7 +35,8 @@ A major version: widget templates and code built on 1.x may need changes (see "U
   the type name, and the `mageos_row_modal_update_customfields_<htmlId>` listeners are no longer removed after each save
   (register them once per table). `mageos_row_modal_edit_<htmlId>` now also passes the row's `data` and `index`: set
   the modal's values there (before it opens), not when the component is called with `isModal`, which happens after the
-  modal opened and would overwrite a value entered meanwhile. See the README, "Field types".
+  modal opened and would overwrite a value entered meanwhile. Templates of custom field types should use `rowIndex` instead of
+  `data.index`, which still works when the rows have no field named `index`. See the README, "Field types".
 - **Colour picker:** `colorpicker` row fields use Magento's own colour picker (Spectrum, as in Page Builder's colour
   fields) instead of the bundled JSColor, which is GPLv3. The RequireJS alias `jscolor` and
   `js/lib/jscolor.min.js` are gone. Colours are stored as CSS `rgb()` / `rgba()` strings (`rgb(30, 136, 229)`,
@@ -123,6 +124,8 @@ A major version: widget templates and code built on 1.x may need changes (see "U
 ### Fixed
 - "Insert Widget": saving "Edit Row" also changed the images and WYSIWYG texts of a widget type chosen before in the dialog, when
   both have a rows parameter with the same name.
+- The value of a row field named `index` or `parameterName` was lost or replaced by the position of the row. Field templates now get
+  the position as `rowIndex`.
 - The unit tests can run on their own (`composer install`, `vendor/bin/phpunit`), as the README says.
 - "Edit Row" could not be opened with the keyboard: its gear was an `<i>` that only reacted to clicks. It is a button now.
 - All rows of a parameter were lost on save when one text had about 8,000 characters or more. Rows that can't be encoded now

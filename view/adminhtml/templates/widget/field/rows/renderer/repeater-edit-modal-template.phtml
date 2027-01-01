@@ -20,7 +20,7 @@ $parameterName = $block->getData('parameterName');
             $isRequired = isset($fieldData['required']) && $fieldData['required'];
             $requiredClass = $isRequired ? 'required-entry _required valid' : '';
             $rowName = 'parameters[' . $escaper->escapeHtmlAttr($parameterName) . ']'
-                . '[<%- data.index %>][' . $fieldName . ']';
+                . '[<%- rowIndex %>][' . $fieldName . ']';
             ?>
         <div class="admin__field field <?= $isRequired ? ' required _required': ''; ?>">
             <label class="label admin__field-label">
@@ -32,7 +32,7 @@ $parameterName = $block->getData('parameterName');
                        data-type="<?= /** @noEscape */ $fieldData['type'] ?>"
                        name="<?= /** @noEscape */ $fieldName; ?>"
                        data-name="<?= /* @noEscape */ $rowName ?>"
-                       id="<?= /** @noEscape */ "edit_text_{$htmlId}_{$fieldName}_<%- data.index %>"; ?>"
+                       id="<?= /** @noEscape */ "edit_text_{$htmlId}_{$fieldName}_<%- rowIndex %>"; ?>"
                        value="<%- data.<?= /** @noEscape */ $fieldName; ?> %>"
                        <?php if ($isRequired): ?>
                        aria-invalid="false"
@@ -44,7 +44,7 @@ $parameterName = $block->getData('parameterName');
                 <textarea data-type="<?= /** @noEscape */ $fieldData['type'] ?>"
                           name="<?= /** @noEscape */ $fieldName; ?>"
                           data-name="<?= /* @noEscape */ $rowName ?>"
-                          id="<?= /** @noEscape */ "edit_textarea_{$htmlId}_{$fieldName}_<%- data.index %>"; ?>"
+                          id="<?= /** @noEscape */ "edit_textarea_{$htmlId}_{$fieldName}_<%- rowIndex %>"; ?>"
                           <?php if ($isRequired): ?>
                           aria-invalid="false"
                           <?php endif; ?>

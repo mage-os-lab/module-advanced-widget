@@ -16,7 +16,7 @@ $isModal = $block->getData('isModal');
 $isRequired = isset($fieldData['required']) && $fieldData['required'];
 $requiredClass = $isRequired ? 'required-entry _required valid' : '';
 /** The name of the field in the rows of the parameter (mage/template code for the row index) */
-$rowName = 'parameters[' . $escaper->escapeHtmlAttr($parameterName) . '][<%- data.index %>][' . $fieldName . ']';
+$rowName = 'parameters[' . $escaper->escapeHtmlAttr($parameterName) . '][<%- rowIndex %>][' . $fieldName . ']';
 $types = [
     '' => __('No link'),
     'url' => __('URL'),
@@ -44,7 +44,7 @@ $types = [
            data-name="<?= /* @noEscape */ $rowName ?>"
            <?php endif; ?>
            data-type="<?= /** @noEscape */ $fieldData['type'] ?>"
-           name="<?= /** @noEscape */ $htmlName; ?>[<%- data.index %>][<?= /** @noEscape */ $fieldName; ?>]"
+           name="<?= /** @noEscape */ $htmlName; ?>[<%- rowIndex %>][<?= /** @noEscape */ $fieldName; ?>]"
            type="hidden"
            value="<%- data.<?= /** @noEscape */ $fieldName; ?> %>"
            <?php if ($isRequired): ?>

@@ -14,8 +14,8 @@ $htmlName = $block->getData('htmlName');
 $fieldData = $block->getData('fieldData');
 $isModal = $block->getData('isModal');
 /** The name of the field in the rows of the parameter (mage/template code for the row index) */
-$rowName = 'parameters[' . $escaper->escapeHtmlAttr($parameterName) . '][<%- data.index %>][' . $fieldName . ']';
-$fieldId = ($isModal ? 'edit_' : '') . "toggle_{$htmlId}_{$fieldName}_<%- data.index %>";
+$rowName = 'parameters[' . $escaper->escapeHtmlAttr($parameterName) . '][<%- rowIndex %>][' . $fieldName . ']';
+$fieldId = ($isModal ? 'edit_' : '') . "toggle_{$htmlId}_{$fieldName}_<%- rowIndex %>";
 ?>
 <div class="admin__actions-switch mageos-toggle-field">
     <input type="checkbox" class="admin__actions-switch-checkbox" id="<?= /** @noEscape */ $fieldId ?>"
@@ -31,7 +31,7 @@ $fieldId = ($isModal ? 'edit_' : '') . "toggle_{$htmlId}_{$fieldName}_<%- data.i
            data-name="<?= /* @noEscape */ $rowName ?>"
            <?php endif; ?>
            data-type="<?= /** @noEscape */ $fieldData['type'] ?>"
-           name="<?= /** @noEscape */ $htmlName; ?>[<%- data.index %>][<?= /** @noEscape */ $fieldName; ?>]"
+           name="<?= /** @noEscape */ $htmlName; ?>[<%- rowIndex %>][<?= /** @noEscape */ $fieldName; ?>]"
            type="hidden"
            value="<%- String(data.<?= /** @noEscape */ $fieldName; ?>) === '1' ? '1' : '0' %>"
            class="widget-option mageos-toggle-input" />

@@ -7,7 +7,7 @@ use MageOS\AdvancedWidget\Block\Adminhtml\Renderer\ParameterField;
 
 $element = $block->getData('element');
 ?>
-<tr data-id="<%- data.index %>">
+<tr data-id="<%- rowIndex %>">
     <td>
         <?php foreach ($block->getData('fields') as $fieldName => $fieldData): ?>
             <?= /* @noEscape */ $block->addCustomField(
