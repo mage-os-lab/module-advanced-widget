@@ -14,6 +14,7 @@ use Magento\Framework\View\LayoutInterface;
 use Magento\TestFramework\Fixture\AppArea;
 use Magento\TestFramework\Helper\Bootstrap;
 use Magento\Widget\Block\Adminhtml\Widget\Options;
+use Magento\Widget\Model\Config\Converter;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -136,6 +137,90 @@ class ParameterFieldTest extends TestCase
     }
 
     /**
+     * Test zeros in widget.xml, which Magento reads as empty arrays
+     *
+     * @param string $xml
+     * @param string $expected
+     * @dataProvider zeros
+     */
+    #[DataProvider('zeros')]
+    public function testAZeroInWidgetXml(string $xml, string $expected): void
+    {
+        $options = Bootstrap::getObjectManager()->create(Options::class);
+        $config = $this->configOf($this->element($this->readXml($xml), '', false, $options));
+
+        $this->assertSame($expected, $config['rows'][0]['target']);
+    }
+
+    /**
+     * Defaults in widget.xml and the values they are stored as
+     *
+     * @return array<string, array{string, string}>
+     */
+    public static function zeros(): array
+    {
+        $options = '<item name="options"><item name="0">None</item><item name="blue">Blue</item></item>';
+        $blue = '<item name="options"><item name="blue">Blue</item></item>';
+        $select = '<item name="type">select</item>';
+        $multiple = $select . '<item name="multiple">true</item>';
+        $list = '<item name="default"><item name="a">%s</item><item name="b">%s</item></item>';
+
+        return [
+            'first in a list' => [$multiple . $options . sprintf($list, '0', 'blue'), '0,blue'],
+            'last in a list' => [$multiple . $options . sprintf($list, 'blue', '0'), 'blue,0'],
+            'alone in a list' => [$multiple . $options . '<item name="default"><item name="a">0</item></item>', '0'],
+            'empty list' => [$multiple . $options . '<item name="default"/>', ''],
+            'one value' => [$select . $options . '<item name="default">0</item>', '0'],
+            'one value, searchable' => [
+                $select . '<item name="searchable">true</item>' . $options . '<item name="default">0</item>',
+                '0',
+            ],
+            'left empty, no option 0' => [$select . $blue . '<item name="default"/>', ''],
+            'toggle' => ['<item name="type">toggle</item><item name="default">0</item>', '0'],
+            'not multiple' => [
+                $select . '<item name="multiple">0</item>' . $options . '<item name="default">0</item>',
+                '0',
+            ],
+            'empty colour' => ['<item name="type">colorpicker</item><item name="default"/>', 'rgb(255, 255, 255)'],
+        ];
+    }
+
+    /**
+     * Test an option with the label "0" is offered
+     */
+    public function testAnOptionCalledZero(): void
+    {
+        $options = '<item name="options"><item name="none">0</item><item name="blue">Blue</item></item>';
+        $select = '<item name="type">select</item>' . $options;
+
+        $dropdown = $this->configOf($this->element($this->readXml($select), ''))['rowTemplate'];
+        $this->assertMatchesRegularExpression('~<option value="none"[^/]*>\s*0\s*</option>~', $dropdown);
+
+        $list = $this->configOf($this->element($this->readXml($select . '<item name="multiple">true</item>'), ''));
+        $this->assertSame(['0', 'Blue'], array_column($list['fieldOptions']['target']['options'], 'name'));
+    }
+
+    /**
+     * The definition of a field as Magento reads it from widget.xml
+     *
+     * @param string $items
+     * @return array<string, mixed>
+     */
+    private function readXml(string $items): array
+    {
+        $document = new \DOMDocument();
+        $document->loadXML(
+            '<widgets><widget id="test" class="Test"><parameters>'
+            . '<parameter name="target" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="block">'
+            . '<block class="Test"><data><item name="field">' . $items . '</item></data></block>'
+            . '</parameter></parameters></widget></widgets>'
+        );
+        $widgets = Bootstrap::getObjectManager()->create(Converter::class)->convert($document);
+
+        return $widgets['test']['parameters']['target']['helper_block']['data']['field'];
+    }
+
+    /**
      * Test a field type that doesn't exist, or that only works in rows, is named
      */
     public function testAFieldTypeThatCannotBeUsed(): void
@@ -215,25 +300,27 @@ class ParameterFieldTest extends TestCase
     }
 
     /**
-     * The parameter "target" of a widget form, prepared as Magento's widget form does
+     * A parameter of a widget form, prepared as Magento's widget form does
      *
      * @param array<string,mixed> $field
      * @param string $value the stored value
      * @param bool $isRequired
      * @param Options|null $options the widget form
+     * @param string $name of the parameter
      * @return AbstractElement
      */
     private function element(
         array $field,
         string $value,
         bool $isRequired = false,
-        ?Options $options = null
+        ?Options $options = null,
+        string $name = 'target'
     ): AbstractElement {
         $objectManager = Bootstrap::getObjectManager();
         $form = $objectManager->create(Form::class);
         $form->setData('parent', $options);
-        $element = $form->addField('options_fieldset_target', 'label', [
-            'name' => 'parameters[target]',
+        $element = $form->addField('options_fieldset_' . $name, 'label', [
+            'name' => 'parameters[' . $name . ']',
             'label' => 'Target',
             'required' => $isRequired,
             'value' => $value,

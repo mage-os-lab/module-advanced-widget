@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace MageOS\AdvancedWidget\Block\WidgetField;
 
 use MageOS\AdvancedWidget\Block\Adminhtml\Renderer\ParameterField;
+use MageOS\AdvancedWidget\Model\FieldOptions;
 use Magento\Backend\Block\Template;
 use Magento\Framework\Data\Form\Element\AbstractElement;
 use Magento\Framework\DataObject;
@@ -29,11 +30,13 @@ class Field extends Template
      *
      * @param Template\Context $context
      * @param Widget $widget
+     * @param FieldOptions $fieldOptions
      * @param array<string,mixed> $data
      */
     public function __construct(
         Template\Context $context,
         private readonly Widget $widget,
+        private readonly FieldOptions $fieldOptions,
         array $data = []
     ) {
         parent::__construct($context, $data);
@@ -48,7 +51,7 @@ class Field extends Template
      */
     public function prepareElementHtml(AbstractElement $element): AbstractElement
     {
-        $field = $this->readBooleans((array)$this->getData('field'));
+        $field = $this->readDefinition((array)$this->getData('field'));
         $field['label'] = (string)$element->getData('label');
         $field['required'] = (bool)$element->getData('required');
 
@@ -63,24 +66,68 @@ class Field extends Template
     }
 
     /**
-     * The definition of a field with real booleans: widget.xml gives `true` and `false` as text
+     * The definition of a field as widget.xml means it
      *
-     * The default of other types is left as it is, "true" can be one of their options.
+     * Magento gives `true` and `false` as text, and "0" as an empty array. The default of other types than a toggle is
+     * not read as a boolean, "true" can be one of their options.
      *
      * @param array<string,mixed> $field
      * @return array<string, mixed>
      */
-    private function readBooleans(array $field): array
+    private function readDefinition(array $field): array
     {
+        $field = array_map(
+            fn (mixed $value): mixed => is_array($value) ? $this->restoreZeros($value) : $value,
+            $field
+        );
         $keys = self::FLAGS;
         if (($field['type'] ?? null) === 'toggle' && ($field['default'] ?? '') !== '') {
             $keys[] = 'default';
+        } elseif (($field['default'] ?? null) === []) {
+            $field['default'] = $this->isZeroDefault($field) ? '0' : '';
         }
         foreach (array_intersect($keys, array_keys($field)) as $key) {
             $field[$key] = filter_var($field[$key], FILTER_VALIDATE_BOOLEAN);
         }
 
         return $field;
+    }
+
+    /**
+     * The values of a list with "0" where Magento left an empty array: an entry of a default, the label of an option...
+     *
+     * @param array<int|string,mixed> $values
+     * @return array<int|string, mixed>
+     */
+    private function restoreZeros(array $values): array
+    {
+        return array_map(
+            fn (mixed $value): mixed => match (true) {
+                $value === [] => '0',
+                is_array($value) => $this->restoreZeros($value),
+                default => $value,
+            },
+            $values
+        );
+    }
+
+    /**
+     * Whether an empty default was "0": only a field with one value that has this option, else it was left empty
+     *
+     * @param array<string,mixed> $field
+     * @return bool
+     */
+    private function isZeroDefault(array $field): bool
+    {
+        if (($field['type'] ?? null) !== 'select' || filter_var($field['multiple'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+            return false;
+        }
+
+        return $this->fieldOptions->isDependent($field) || in_array(
+            '0',
+            array_column($this->fieldOptions->toList($this->fieldOptions->getOptions($field)), 'id'),
+            true
+        );
     }
 
     /**
@@ -103,7 +150,7 @@ class Field extends Template
                 continue;
             }
             $helper = $parameter->getData('helper_block');
-            $definition = $this->readBooleans($helper instanceof DataObject ? (array)$helper->getData('field') : []);
+            $definition = $this->readDefinition($helper instanceof DataObject ? (array)$helper->getData('field') : []);
             $values = $options->getData('widget_values');
 
             return [
