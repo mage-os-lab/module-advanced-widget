@@ -14,24 +14,28 @@ $htmlName = $block->getData('htmlName');
 $fieldData = $block->getData('fieldData');
 $isModal = $block->getData('isModal');
 $isRequired = isset($fieldData['required']) && $fieldData['required'];
-$additionalData = $block->getData('additionalData');
+$requiredClass = $isRequired ? 'required-entry _required valid' : '';
+$toggleId = ($isModal ? 'modal_' : '') . "toggle_wysiwyg_{$htmlId}_{$fieldName}_<%- rowIndex %>";
+/** The name of the field in the rows of the parameter (mage/template code for the row index) */
+$rowName = 'parameters[' . $escaper->escapeHtmlAttr($parameterName) . '][<%- rowIndex %>][' . $fieldName . ']';
 ?>
 <div class="mageos-wysiwyg-editor">
-    <button type="button" class="scalable action-show-hide" id="<?= $isModal ? 'modal_' : '' ?>toggle_<?= /** @noEscape */ "wysiwyg_{$htmlId}_{$fieldName}_<%- data.index %>"; ?>">
-        <span><?= __('Show / Hide Editor') ?></span>
+    <button type="button" class="scalable action-show-hide"
+            id="<?= /** @noEscape */ $toggleId ?>">
+        <span><?= $escaper->escapeHtml(__('Show / Hide Editor')) ?></span>
     </button>
     <textarea data-field="<?= /** @noEscape */ $fieldName; ?>"
     <?php if ($isModal): ?>
-        id="<?= /** @noEscape */ "edit_wysiwyg_{$htmlId}_{$fieldName}_<%- data.index %>"; ?>"
-        data-name="parameters[<?= $parameterName; ?>][<%- data.index %>][<?= /** @noEscape */ $fieldName; ?>]"
+        id="<?= /** @noEscape */ "edit_wysiwyg_{$htmlId}_{$fieldName}_<%- rowIndex %>"; ?>"
+        data-name="<?= /* @noEscape */ $rowName ?>"
     <?php else: ?>
-        id="<?= /** @noEscape */ "wysiwyg_{$htmlId}_{$fieldName}_<%- data.index %>"; ?>"
+        id="<?= /** @noEscape */ "wysiwyg_{$htmlId}_{$fieldName}_<%- rowIndex %>"; ?>"
     <?php endif; ?>
         data-type="<?= /** @noEscape */ $fieldData['type'] ?>"
-              value="<%- data.<?= $fieldName; ?> %>"
-              name="<?= /** @noEscape */ $htmlName; ?>[<%- data.index %>][<?= /** @noEscape */ $fieldName; ?>]"
+              name="<?= /** @noEscape */ $htmlName; ?>[<%- rowIndex %>][<?= /** @noEscape */ $fieldName; ?>]"
     <?php if ($isRequired): ?>
         aria-invalid="false"
     <?php endif; ?>
-        class="widget-option input-wysiwyg admin__control-text <?php if ($isRequired): ?>required-entry _required valid<?php endif; ?>"><%- data.<?= /** @noEscape */ $fieldName; ?> %></textarea>
+        class="widget-option input-wysiwyg admin__control-text <?= /* @noEscape */ $requiredClass ?>"
+    ><%- data.<?= /** @noEscape */ $fieldName; ?> %></textarea>
 </div>

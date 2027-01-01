@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
 
-use Magento\Backend\Block\Template;
+use MageOS\AdvancedWidget\Block\Adminhtml\Renderer\Repeatable;
 use Magento\Framework\Escaper;
 
-/** @var Template $block */
+/** @var Repeatable $block */
 /** @var Escaper $escaper */
 
 $element = $block->getData('element');
@@ -13,58 +13,79 @@ $htmlName = $element->getName();
 $fields = $block->getData('fields');
 $parameterName = $block->getData('parameterName');
 ?>
-<tr data-id="<%- data.index %>" data-parameter-name="<?= $parameterName ?>" class="<?= /** @noEscape */ $htmlId; ?>">
-    <td class="order-handle"><span class="icon-grid"></span></td>
+<tr data-id="<%- rowIndex %>"
+    data-parameter-name="<?= $escaper->escapeHtmlAttr($parameterName) ?>"
+    class="<?= $escaper->escapeHtmlAttr($htmlId) ?>">
+    <td class="order-handle">
+        <span class="icon-grid"></span>
+        <input type="hidden" data-field="_id" class="widget-option" value="<%- data._id %>"
+               name="<?= /** @noEscape */ $htmlName; ?>[<%- rowIndex %>][_id]" />
+    </td>
     <?php $editModalActive = false; ?>
     <?php foreach ($fields as $fieldName => $fieldData): ?>
         <?php
         $cssDisplay = "table-cell";
         $isRequired = isset($fieldData['required']) && $fieldData['required'];
+        $requiredClass = $isRequired ? 'required-entry _required valid' : '';
+        $hasDescription = isset($fieldData['description']);
         if (isset($fieldData['preview']) && $fieldData['preview'] === false) {
             $cssDisplay = "none";
             $editModalActive = true;
         }
         ?>
-        <td class="repeater-column" style="display: <?= /** @noEscape */ $cssDisplay?>;">
-            <div class="repeater-column__content <?php if (isset($fieldData["description"])): ?>with_tooltip<?php endif; ?>">
+        <td class="repeater-column" data-label="<?= $escaper->escapeHtmlAttr(__($fieldData['label'] ?? '')) ?>"
+            style="display: <?= /** @noEscape */ $cssDisplay?>;">
+            <div class="repeater-column-content <?= $hasDescription ? 'with_tooltip' : '' ?>">
             <?php if (isset($fieldData["description"])): ?>
                 <div class="admin__field-<?= /** @noEscape */ "{$htmlId}_{$fieldName}"; ?> admin__field-tooltip">
-                    <a class="admin__field-tooltip-action action-help" target="_blank" tabindex="1" data-bind="attr: {href: tooltip.link}"></a>
-                    <div class="admin__field-tooltip-content" data-bind="text: tooltip.description"><?= /** @noEscape */ str_replace("'", "\'", $fieldData["description"]); ?></div>
+                    <span class="admin__field-tooltip-action action-help" tabindex="0"></span>
+                    <div class="admin__field-tooltip-content">
+                        <?= /* @noEscape */ $block->escapeDescription($fieldData["description"]); ?>
+                    </div>
                 </div>
             <?php endif; ?>
             <?php if ($fieldData['type'] === 'text'): ?>
                 <input data-field="<?= /** @noEscape */ $fieldName; ?>"
                        type="text"
-                       id="<?= /** @noEscape */ "{$fieldName}_{$htmlId}_{$fieldName}_<%- data.index %>"; ?>"
-                       name="<?= /** @noEscape */ $htmlName; ?>[<%- data.index %>][<?= /** @noEscape */ $fieldName; ?>]"
-                       value="<%- data.<?=  $fieldName; ?> %>"
+                       id="<?= /** @noEscape */ "{$fieldName}_{$htmlId}_{$fieldName}_<%- rowIndex %>"; ?>"
+                       name="<?= /** @noEscape */ $htmlName; ?>[<%- rowIndex %>][<?= /** @noEscape */ $fieldName; ?>]"
+                       value="<%- data.<?= /** @noEscape */ $fieldName; ?> %>"
                        <?php if ($isRequired): ?>
                        aria-invalid="false"
                        <?php endif; ?>
-                       class="widget-option input-text admin__control-text <?php if ($isRequired): ?>required-entry _required valid<?php endif; ?>" />
+                       class="widget-option input-text admin__control-text <?= /* @noEscape */ $requiredClass ?>" />
             <?php endif; ?>
 
             <?php if ($fieldData['type'] === 'textarea'): ?>
                 <textarea data-field="<?= /** @noEscape */ $fieldName; ?>"
-                          id="<?= /** @noEscape */ "{$fieldName}_{$htmlId}_{$fieldName}_<%- data.index %>"; ?>"
-                          name="<?= /** @noEscape */ $htmlName; ?>[<%- data.index %>][<?= /** @noEscape */ $fieldName; ?>]"
+                          id="<?= /** @noEscape */ "{$fieldName}_{$htmlId}_{$fieldName}_<%- rowIndex %>"; ?>"
+                          name="<?= /** @noEscape */ "{$htmlName}[<%- rowIndex %>][{$fieldName}]"; ?>"
                           <?php if ($isRequired): ?>
                           aria-invalid="false"
                           <?php endif; ?>
-                          class="widget-option input-textarea admin__control-text <?php if ($isRequired): ?>required-entry _required valid<?php endif; ?>"><%- data.<?= /** @noEscape */ $fieldName; ?> %></textarea>
+                          class="widget-option input-textarea admin__control-text <?= /* @noEscape */ $requiredClass ?>"
+                ><%- data.<?= /** @noEscape */ $fieldName; ?> %></textarea>
             <?php endif; ?>
 
-            <?= $block->addCustomField($fieldName, $fieldData['type'], $parameterName, $htmlId, $htmlName, $fieldData); ?>
+            <?= /* @noEscape */ $block->addCustomField(
+                $fieldName,
+                $fieldData['type'],
+                $parameterName,
+                $htmlId,
+                $htmlName,
+                $fieldData
+            ); ?>
             </div>
         </td>
     <?php endforeach; ?>
-    <td class="col-delete"><input type="hidden" data-field="delete" name="<?= /** @noEscape */ $htmlName; ?>[<%- data.index %>][delete]" class="delete" value="" />
-        <button type="button" class="action-delete scalable icon-btn" onclick="return <?= /** @noEscape */ $htmlId; ?>RowsControl.deleteItem(event);">
-            <span><?= /** @noEscape */ $escaper->escapeJs(__("Delete")) ?></span>
+    <td class="col-delete">
+        <button type="button" class="action-delete scalable icon-btn">
+            <span><?= $escaper->escapeHtml(__('Delete')) ?></span>
         </button>
         <?php if ($editModalActive): ?>
-        <i class="icon-admin-pagebuilder-systems" style="font-size:2rem; cursor:pointer; margin-left: 20px;" onclick="return <?= /** @noEscape */ $htmlId; ?>RowsControl.editItem(event);"></i>
+        <button type="button" class="icon-admin-pagebuilder-systems mageos-rows-edit"
+                title="<?= $escaper->escapeHtmlAttr(__('Edit Row')) ?>"
+                aria-label="<?= $escaper->escapeHtmlAttr(__('Edit Row')) ?>"></button>
         <?php endif; ?>
     </td>
 </tr>

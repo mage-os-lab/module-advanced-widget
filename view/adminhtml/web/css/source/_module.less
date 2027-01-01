@@ -1,37 +1,61 @@
+//  Rows field of the widget forms (repeatable parameters)
+
+//
+//  Variables
+//  _____________________________________________
+
+@mageos-aw-icon__color: #7f7c7a;
+@mageos-aw-error__border-color: #f00;
+@mageos-aw-row-error__color: #e22626;
+@mageos-aw-edit__color: #514943;
+@mageos-aw-edit-hover__color: #303030;
+@mageos-aw-selection__background: #fff;
+@mageos-aw-selection__border-color: #ccc;
+
+//
+//  Rows table
+//  _____________________________________________
+
 .admin__fieldset > .admin__field {
     &.repeatable_widget {
+        //  The table is below the label, so the label gets the whole width instead of the label column
         > .admin__field-label {
+            display: block;
+            float: none;
             text-align: left;
+            width: auto;
         }
         > .admin__field-control {
-            width: calc(~'100% - 24px');
             float: none;
+            width: calc(~'100% - 24px');
             .order-handle {
                 position: relative;
-                .icon-grid:before {
-                    -webkit-font-smoothing: antialiased;
-                    font-family: 'Admin Icons';
-                    font-style: normal;
-                    font-weight: normal;
-                    line-height: 1;
-                    speak: none;
-                    color: #7f7c7a;
-                    content: '\e617';
-                    cursor: move;
-                    cursor: grab;
-                    cursor: -moz-grab;
-                    cursor: -webkit-grab;
-                    display: block;
-                    font-size: 16px;
-                    position: absolute;
-                    top: 50%;
-                    transform: translateY(-50%);
+                .icon-grid {
+                    &:before {
+                        -webkit-font-smoothing: antialiased;
+                        color: @mageos-aw-icon__color;
+                        content: '\e617';
+                        cursor: move;
+                        cursor: grab;
+                        cursor: -moz-grab;
+                        cursor: -webkit-grab;
+                        display: block;
+                        font-family: 'Admin Icons';
+                        font-size: 16px;
+                        font-style: normal;
+                        font-weight: normal;
+                        line-height: 1;
+                        position: absolute;
+                        speak: none;
+                        top: 50%;
+                        transform: translateY(-50%);
+                    }
                 }
             }
             .repeater-column {
-                vertical-align: top;
                 padding: 20px 10px;
-                .repeater-column__content {
+                vertical-align: top;
+                .repeater-column-content {
                     display: flex;
                     flex-wrap: wrap;
                     &.with_tooltip {
@@ -40,7 +64,7 @@
                             width: 50px;
                         }
                         > :not(:first-child) {
-                            width: calc(~"100% - 60px");
+                            width: calc(~'100% - 60px');
                         }
                     }
                     .admin__image-field {
@@ -49,12 +73,253 @@
                 }
             }
             .col-delete {
-                vertical-align: top;
                 padding: 20px 10px;
+                vertical-align: top;
             }
         }
         &.validation-error {
-            border: solid 1px red;
+            border: solid 1px @mageos-aw-error__border-color;
         }
     }
+}
+
+//
+//  Edit Row gear next to the delete button of a row
+//  _____________________________________________
+
+//  Same size, colour and cursor as the delete icon, wherever the options form is shown (widget instance, Page Builder
+//  CMS Widget element)
+.mageos-rows-edit {
+    &,
+    &:hover,
+    &:focus,
+    &:active {
+        background: none;
+        border: 0;
+        color: @mageos-aw-edit__color;
+        cursor: pointer;
+        display: inline-block;
+        font-size: 2rem;
+        line-height: 1;
+        margin: 0 0 0 2rem;
+        padding: 0;
+        vertical-align: middle;
+    }
+    &:hover,
+    &:focus {
+        color: @mageos-aw-edit-hover__color;
+    }
+}
+
+//  Above the rows, when the form can't be saved
+.repeatable_widget > .mageos-rows-error {
+    clear: both;
+    margin: 0;
+}
+
+//  Below them: the fields of the row that are wrong and only shown in the modal
+.mageos-row-error {
+    &,
+    &:hover,
+    &:focus {
+        background: none;
+        border: 0;
+        box-shadow: none;
+        color: @mageos-aw-row-error__color;
+        cursor: pointer;
+        display: block;
+        font-size: 1.2rem;
+        font-weight: 400;
+        margin: 10px 0 0;
+        max-width: 180px;
+        padding: 0;
+        text-align: left;
+        text-decoration: underline;
+        white-space: normal;
+    }
+}
+
+//
+//  List of the selected products, categories, rows or options of a field
+//  _____________________________________________
+
+.mageos-selection-list {
+    list-style: none;
+    margin: 10px 0 0;
+    max-height: 290px;
+    max-width: 400px;
+    overflow-y: auto;
+    padding: 0;
+    > li {
+        align-items: center;
+        background: @mageos-aw-selection__background;
+        border: 1px solid @mageos-aw-selection__border-color;
+        display: flex;
+        gap: 10px;
+        line-height: 1.2;
+        margin: 0 0 3px;
+        min-width: 200px;
+        padding: 3px 10px;
+    }
+    &.mageos-selection-sortable > li {
+        cursor: move;
+    }
+    .mageos-selection-name {
+        flex: 1;
+        small {
+            display: block;
+        }
+    }
+    .mageos-selection-remove {
+        background: none;
+        border: 0;
+        box-shadow: none;
+        color: @mageos-aw-edit__color;
+        cursor: pointer;
+        padding: 5px;
+        &:before {
+            content: '\e630';
+            font-family: 'Admin Icons';
+            font-size: 1.6rem;
+            line-height: 1;
+        }
+        &:hover,
+        &:focus {
+            background: none;
+            color: @mageos-aw-edit-hover__color;
+        }
+        > span {
+            clip: rect(0, 0, 0, 0);
+            height: 1px;
+            overflow: hidden;
+            position: absolute;
+            width: 1px;
+        }
+    }
+}
+
+//
+//  Link field, and fields hidden by visible_if
+//  _____________________________________________
+
+.mageos-link-field {
+    align-items: flex-start;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    .mageos-selection-list {
+        margin: 0;
+        &:empty {
+            display: none;
+        }
+    }
+    .mageos-link-url {
+        max-width: 400px;
+        width: 100%;
+    }
+}
+
+.mageos-field-hidden {
+    display: none !important;
+}
+
+//
+//  A row field as a widget parameter of its own
+//  _____________________________________________
+
+.mageos-parameter-field {
+    > table {
+        width: 100%;
+    }
+    td {
+        padding: 0;
+    }
+}
+
+//
+//  Category tree of a category field
+//  _____________________________________________
+
+.mageos-category-selection {
+    .mageos-category-inactive {
+        opacity: .5;
+    }
+}
+
+//
+//  Rows to link to in a row field
+//  _____________________________________________
+
+.mageos-row-choices {
+    list-style: none;
+    margin: 0;
+    max-width: 400px;
+    padding: 0;
+    > li {
+        margin: 0 0 3px;
+    }
+    .mageos-row-choice {
+        align-items: center;
+        background: @mageos-aw-selection__background;
+        border: 1px solid @mageos-aw-selection__border-color;
+        cursor: pointer;
+        display: flex;
+        font-weight: 400;
+        gap: 10px;
+        padding: 8px 10px;
+        text-align: left;
+        width: 100%;
+        &.mageos-row-choice-selected {
+            font-weight: 600;
+        }
+        small {
+            display: block;
+        }
+    }
+}
+
+.mageos-selection-search {
+    margin: 0 0 15px;
+    max-width: 400px;
+    width: 100%;
+}
+
+//
+//  Loader of a field until its scripts are loaded (widget/loader.phtml)
+//  _____________________________________________
+
+.mageos-loader {
+    align-items: center;
+    //  Not shown when the field is ready at once
+    animation: mageos-loader-show .2s .3s both;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 0;
+    .spinner {
+        font-size: 2.4rem;
+        margin: 0;
+    }
+    .mage-error {
+        flex-basis: 100%;
+    }
+    &.mageos-loader-failed {
+        color: @mageos-aw-row-error__color;
+        .spinner {
+            display: none;
+        }
+    }
+}
+
+@keyframes mageos-loader-show {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.mageos-loading .col-actions-add > button {
+    display: none;
 }

@@ -1,0 +1,54 @@
+<?php
+declare(strict_types=1);
+
+use Magento\Backend\Block\Template;
+use Magento\Framework\Escaper;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+
+$fieldName = $block->getData('fieldName');
+$parameterName = $block->getData('parameterName');
+$htmlId = $block->getData('htmlId');
+$htmlName = $block->getData('htmlName');
+$fieldData = $block->getData('fieldData');
+$isModal = $block->getData('isModal');
+$isRequired = isset($fieldData['required']) && $fieldData['required'];
+$requiredClass = $isRequired ? 'required-entry _required valid' : '';
+/** The name of the field in the rows of the parameter (mage/template code for the row index) */
+$rowName = 'parameters[' . $escaper->escapeHtmlAttr($parameterName) . '][<%- rowIndex %>][' . $fieldName . ']';
+$types = [
+    '' => __('No link'),
+    'url' => __('URL'),
+    'page' => __('Page'),
+    'category' => __('Category'),
+    'product' => __('Product'),
+];
+?>
+<div class="mageos-link-field">
+    <select class="admin__control-select mageos-link-type" aria-label="<?= $escaper->escapeHtmlAttr(__('Link to')) ?>">
+        <?php foreach ($types as $type => $label): ?>
+        <option value="<?= $escaper->escapeHtmlAttr($type) ?>"><?= $escaper->escapeHtml($label) ?></option>
+        <?php endforeach; ?>
+    </select>
+    <input type="text" class="input-text admin__control-text mageos-link-url" style="display:none"
+           placeholder="https://" aria-label="<?= $escaper->escapeHtmlAttr(__('URL')) ?>" />
+    <button type="button" class="action-default scalable mageos-link-select" style="display:none"><span></span></button>
+    <ul class="mageos-selection-list"></ul>
+    <label class="mageos-link-blank" style="display:none">
+        <input type="checkbox" />
+        <span><?= $escaper->escapeHtml(__('Open in a new tab')) ?></span>
+    </label>
+    <input data-field="<?= /** @noEscape */ $fieldName; ?>"
+           <?php if ($isModal): ?>
+           data-name="<?= /* @noEscape */ $rowName ?>"
+           <?php endif; ?>
+           data-type="<?= /** @noEscape */ $fieldData['type'] ?>"
+           name="<?= /** @noEscape */ $htmlName; ?>[<%- rowIndex %>][<?= /** @noEscape */ $fieldName; ?>]"
+           type="hidden"
+           value="<%- data.<?= /** @noEscape */ $fieldName; ?> %>"
+           <?php if ($isRequired): ?>
+           aria-invalid="false"
+           <?php endif; ?>
+           class="widget-option mageos-link-input mageos-link <?= /* @noEscape */ $requiredClass ?>" />
+</div>

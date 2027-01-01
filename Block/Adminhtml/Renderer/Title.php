@@ -12,6 +12,8 @@ class Title extends Template
 {
 
     /**
+     * Renders the parameter as a section title in the widget form
+     *
      * @param AbstractElement $element
      * @return void
      * @throws LocalizedException

@@ -9,8 +9,10 @@ use Magento\Backend\Helper\Data;
 use Magento\Catalog\Model\CategoryFactory;
 use Magento\Catalog\Model\ResourceModel\Category;
 use Magento\Catalog\Model\ResourceModel\Product;
+use Magento\Catalog\Model\ResourceModel\Product\Collection as ProductCollection;
 use Magento\Catalog\Model\ResourceModel\Product\CollectionFactory;
 use Magento\Framework\Data\Form\Element\AbstractElement;
+use Magento\Framework\DataObject;
 use Magento\Framework\Exception\LocalizedException;
 use Magento\Framework\Exception\NoSuchEntityException;
 use Magento\Store\Model\StoreManagerInterface;
@@ -20,6 +22,8 @@ class Chooser extends \Magento\Catalog\Block\Adminhtml\Product\Widget\Chooser
 {
 
     /**
+     * Constructor
+     *
      * @param Context $context
      * @param Data $backendHelper
      * @param CategoryFactory $categoryFactory
@@ -27,7 +31,7 @@ class Chooser extends \Magento\Catalog\Block\Adminhtml\Product\Widget\Chooser
      * @param Category $resourceCategory
      * @param Product $resourceProduct
      * @param StoreManagerInterface $storeManager
-     * @param array $data
+     * @param array<string,mixed> $data
      */
     public function __construct(
         protected Context $context,
@@ -51,7 +55,8 @@ class Chooser extends \Magento\Catalog\Block\Adminhtml\Product\Widget\Chooser
     }
 
     /**
-     * Adds additional parameter to URL for loading only products grid
+     * The URL that loads only the products grid
+     *
      * @return string
      */
     public function getGridUrl(): string
@@ -69,6 +74,8 @@ class Chooser extends \Magento\Catalog\Block\Adminhtml\Product\Widget\Chooser
     }
 
     /**
+     * The product chooser of a widget parameter, with the label of the chosen product
+     *
      * @param AbstractElement $element
      * @return AbstractElement
      * @throws LocalizedException
@@ -98,25 +105,17 @@ class Chooser extends \Magento\Catalog\Block\Adminhtml\Product\Widget\Chooser
 
         if ($element->getValue()) {
             $value = explode('/', (string)$element->getValue());
-            $productId = false;
-            if (isset($value[0]) && isset($value[1]) && $value[0] == 'product') {
-                $productId = $value[1];
-            }
-            $categoryId = isset($value[2]) ? $value[2] : false;
+            $productId = $value[0] === 'product' ? (int)($value[1] ?? 0) : 0;
+            $categoryId = (int)($value[2] ?? 0);
+            $storeId = (int)$this->storeManager->getStore()->getId();
             $label = '';
             if ($categoryId) {
-                $label = $this->_resourceCategory->getAttributeRawValue(
-                    $categoryId,
-                    'name',
-                    $this->storeManager->getStore()
-                ) . '/';
+                $name = $this->_resourceCategory->getAttributeRawValue($categoryId, 'name', $storeId);
+                $label = (is_string($name) ? $name : '') . '/';
             }
             if ($productId) {
-                $label .= $this->_resourceProduct->getAttributeRawValue(
-                    $productId,
-                    'name',
-                    $this->storeManager->getStore()
-                );
+                $name = $this->_resourceProduct->getAttributeRawValue($productId, 'name', $storeId);
+                $label .= is_string($name) ? $name : '';
             }
             $chooser->setLabel($label);
         }
@@ -126,6 +125,25 @@ class Chooser extends \Magento\Catalog\Block\Adminhtml\Product\Widget\Chooser
     }
 
     /**
+     * The grid's products with their thumbnail, for the image column (no product loaded per row)
+     *
+     * @param mixed $collection
+     * @return $this
+     */
+    public function setCollection($collection)
+    {
+        if ($collection instanceof ProductCollection) {
+            $collection->addAttributeToSelect(['thumbnail', 'small_image']);
+        }
+
+        parent::setCollection($collection);
+
+        return $this;
+    }
+
+    /**
+     * Adds the thumbnail column before the columns of Magento's product chooser (after its checkboxes, if it has them)
+     *
      * @return Extended
      * @throws \Exception
      */
@@ -144,7 +162,28 @@ class Chooser extends \Magento\Catalog\Block\Adminhtml\Product\Widget\Chooser
             ]
         );
 
+        if ($this->getUseMassaction()) {
+            $this->addColumnsOrder('chooser_thumbnail', 'in_products');
+        }
+
         return parent::_prepareColumns();
+    }
+
+    /**
+     * Adds a column, without a filter for the checkboxes: only the browser knows them (js/product-selection.js)
+     *
+     * @param string $columnId
+     * @param array<string,mixed>|DataObject $column
+     * @return $this
+     * @throws \Exception
+     */
+    public function addColumn($columnId, $column)
+    {
+        if ($columnId === 'in_products' && is_array($column)) {
+            $column['filter'] = false;
+        }
+
+        return parent::addColumn($columnId, $column);
     }
 
     /**
@@ -158,16 +197,14 @@ class Chooser extends \Magento\Catalog\Block\Adminhtml\Product\Widget\Chooser
             $chooserJsObjectID = $this->getData('mageos_product_rows_id');
             return '
                 function (grid, event) {
-                    var trElement = Event.findElement(event, "tr");
-                    var image = trElement.down("td").down("img").src;
-                    var productId = trElement.down("td").next().innerHTML;
-                    var ProductSku = trElement.down("td").next().next().innerHTML;
-                    var productName = trElement.down("td").next().next().next().innerHTML;
-                    var name = productName.replace(/^\s+|\s+$/g,"");
-                    var sku = ProductSku.replace(/^\s+|\s+$/g,"");
-                    var id = productId.replace(/^\s+|\s+$/g,"");
-                    var selectionEvent = new CustomEvent("mageos_product_rows_selection' . $chooserJsObjectID . '", {detail: {id: id, name: name, sku: sku, image: image}});
-                    window.dispatchEvent(selectionEvent);
+                    var cells = Event.findElement(event, "tr").select("td");
+                    var image = cells[0].down("img");
+                    var text = function (cell) { return cell.textContent.replace(/^\s+|\s+$/g, ""); };
+                    window.dispatchEvent(new CustomEvent("mageos_product_rows_selection' . $chooserJsObjectID . '", {
+                        detail: {
+                            id: text(cells[1]), sku: text(cells[2]), name: text(cells[3]), image: image ? image.src : ""
+                        }
+                    }));
                 }
             ';
         }
@@ -176,11 +213,13 @@ class Chooser extends \Magento\Catalog\Block\Adminhtml\Product\Widget\Chooser
     }
 
     /**
-     * @param $id
+     * The product grid of a rows field, in a hidden container that the field's "Select Product" opens
+     *
+     * @param string $id id of the rows field
      * @return string
      * @throws LocalizedException
      */
-    public function getMainFormHtml($id): string
+    public function getMainFormHtml(string $id): string
     {
         $chooser = $this->getLayout()->createBlock(
             Chooser::class
@@ -193,7 +232,9 @@ class Chooser extends \Magento\Catalog\Block\Adminhtml\Product\Widget\Chooser
             $id
         );
 
-        return '<div id="mageos_modal_product_selection" style="display:none;">' .
+        // one grid per rows field: the id ties the grid to its field (product.js opens it by this id)
+        return '<div id="mageos_modal_product_selection_' . $this->escapeHtmlAttr((string)$id) . '"'
+            . ' class="mageos-modal-product-selection" style="display:none;">' .
         $chooser->toHtml() .
         '</div>';
     }

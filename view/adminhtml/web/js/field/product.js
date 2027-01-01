@@ -1,106 +1,116 @@
-define(['jquery', 'underscore'], function($, _) {
-    return function(htmlId, id, renderer, parameterName, data, index, isModal = false, modal = null) {
-        let self = renderer;
+/**
+ * Product fields of a rows table (see js/rows.js): a "Select Product" button opening the product grid of the table
+ * (Block\Adminhtml\Product\Widget\Chooser::getMainFormHtml()), and the chosen product's name, SKU and image.
+ */
+define(['jquery', 'mage/translate', 'Magento_Ui/js/modal/modal'], function ($, $t) {
+    'use strict';
 
-        self._updateProduct = function (event) {
-            let input = $(event.target),
-                previewDiv = input.nextAll('.file-uploader-preview');
+    // the input waiting for a product, per product grid (one grid per rows table)
+    var targets = {};
 
-            if ($(previewDiv).find('.preview-sku').first().html() !== "") {
-                $(previewDiv).show();
-            }
-        };
+    // what is shown of the products, by id
+    var known = {};
 
-        self._deleteProduct = function (event) {
-            let linkedField = $(event.target).attr('data-linked-input');
-            let input = $('[name="'+linkedField+'"]');
-            input.val("");
-            input.attr("value", "");
-            input.trigger("change");
-            let previewDiv = input.nextAll('.file-uploader-preview');
-            previewDiv.find(".preview-sku").text("");
-            previewDiv.find(".preview-name").text("");
-            previewDiv.find(".preview-image").attr("src", "");
-            previewDiv.hide();
-        };
+    /**
+     * @param {jQuery} $input
+     * @returns {jQuery}
+     */
+    function preview($input) {
+        return $input.nextAll('.file-uploader-preview');
+    }
 
+    /**
+     * Shows the product a field has. Only this field: a product chosen in the "Edit Row" modal is not in the row until the
+     * modal is saved.
+     *
+     * @param {jQuery} $input
+     */
+    function draw($input) {
+        var id = $input.val(),
+            product = known[id] || {name: id, detail: '', image: ''},
+            $preview = preview($input);
 
-        $(window).off('mageos_product_rows_selection' + id).on('mageos_product_rows_selection' + id, function(event) {
-            let input = window.mageosEditProductModalInput;
-            let inputName = input.attr('name');
-            let productInput = $('[name="'+inputName+'"]');
-            let previewDiv = productInput.nextAll('.file-uploader-preview');
-            productInput.val(event.detail.id);
-            previewDiv.find('.preview-name').text(event.detail.name);
-            previewDiv.find('.preview-sku').text("sku: " + event.detail.sku);
-            previewDiv.find('.preview-image').attr('src', event.detail.image);
-            previewDiv.show();
-            window.productSelectionModal.modal('closeModal');
-        });
+        $preview.find('.preview-name').text(product.name);
+        $preview.find('.preview-sku').text(product.detail);
+        if (product.image) {
+            $preview.find('.preview-image').attr('src', product.image).show();
+        } else {
+            $preview.find('.preview-image').removeAttr('src').hide();
+        }
+        $preview.toggle(id !== '');
+    }
 
-        $(window).off('mageos_row_modal_edit_'  + htmlId).on('mageos_row_modal_edit_'  + htmlId, function(event, data) {
+    /**
+     * Writes the product the user chose, or '' for none
+     *
+     * @param {jQuery} $input
+     * @param {String} id
+     */
+    function choose($input, id) {
+        $input.val(id).attr('value', id);
+        draw($input);
+        $input.trigger('change');
+    }
 
-            let mainForm = $("#repeatable_widget_"+htmlId);
+    /**
+     * The product grid of a rows table, as a slide-out (created once)
+     *
+     * @param {String} id
+     * @returns {jQuery}
+     */
+    function productGrid(id) {
+        var $grid = $('#mageos_modal_product_selection_' + id);
 
-            $(data.modal).find('[data-type="product"]').each(function() {
-                let inputName = $(this).attr("name");
-                let productInput = mainForm.find('[name="'+inputName+'"]');
-                let previewDiv = productInput.nextAll('.file-uploader-preview');
+        if (!$grid.data('mageosModal')) {
+            $grid.data('mageosModal', true).modal({type: 'slide', responsive: true, innerScroll: true, title: $t('Select Product'), buttons: []});
+            // a row of the grid was clicked (Chooser::getRowClickCallback())
+            $(window).off('mageos_product_rows_selection' + id).on('mageos_product_rows_selection' + id, function (event) {
+                var detail = event.originalEvent.detail;
 
-                let name = previewDiv.find('.preview-name').text();
-                let sku = previewDiv.find('.preview-sku').text();
-                let image = previewDiv.find('.preview-image').attr('src');
-
-                let modalPreviewDiv = $(this).nextAll('.file-uploader-preview'),
-                    product = $(this).val();
-                if (product !== "") {
-                    modalPreviewDiv.find('.preview-name').text(name);
-                    modalPreviewDiv.find('.preview-sku').text(sku);
-                    modalPreviewDiv.find('.preview-image').attr('src',image);
-                    modalPreviewDiv.show();
-                    modalPreviewDiv.find('button.action-remove').first().click(self._deleteProduct.bind(self));
+                if (targets[id]) {
+                    known[detail.id] = {name: detail.name, detail: detail.sku, image: detail.image};
+                    choose(targets[id], detail.id);
                 }
-            });
-        });
-
-        if (!_.isEmpty(self.productFields)) {
-            $('tr[data-id="' + data["index"] + '"]').find('.product-input').each(function() {
-                if ($(this).val() !== "") {
-                    $(this).nextAll('.file-uploader-preview').show();
-                }
+                $grid.modal('closeModal');
             });
         }
 
-        self.productFields.forEach(function (name) {
-            let selector = "#" + name + "_" + htmlId + "_" + name + "_" + data.index;
-            if (isModal) {
-                selector = "#edit_" + name + "_" + htmlId + "_" + name + "_" + data.index;
-            }
-            let input = $(selector),
-                button = input.prev();
-            window.mageosEditRowModalIndex = index;
-            if (!button) {
-                return false;
-            }
-            button.off('click').on('click', function () {
-                let options = {
-                    type: 'slide',
-                    responsive: true,
-                    innerScroll: true,
-                    title: 'Select Product',
-                    buttons: []
-                };
-                let modal = $("#mageos_modal_product_selection");
-                modal.modal(options);
-                window.mageosEditProductModalInput = input;
-                window.productSelectionModal = modal;
-                modal.modal('openModal');
-            });
-            input.on('change', self._updateProduct.bind(self));
-            input.nextAll('.file-uploader-preview').find('button.action-remove').first().click(
-                self._deleteProduct.bind(self)
-            );
-        });
-
+        return $grid;
     }
+
+    /**
+     * @param {jQuery} $input
+     * @param {String} id
+     */
+    function bindInput($input, id) {
+        $input.prev().off('click').on('click', function () {
+            targets[id] = $input;
+            productGrid(id).modal('openModal');
+        });
+        preview($input).find('button.action-remove').first().off('click').on('click', function () {
+            choose($input, '');
+        });
+        // the value set by the "Edit Row" modal
+        $input.off('changeValue.mageosProduct').on('changeValue.mageosProduct', function () {
+            draw($input);
+        });
+    }
+
+    return function (htmlId, id, control, parameterName, data, index, isModal) {
+        (control.productFields || []).forEach(function (name) {
+            var $input = $('#' + (isModal ? 'edit_' : '') + name + '_' + htmlId + '_' + name + '_' + index);
+
+            if (!$input.length) {
+                return;
+            }
+            // the modal shows the products of the table, which are known already
+            if (!isModal) {
+                (data[name + ':items'] || []).forEach(function (product) {
+                    known[product.id] = product;
+                });
+            }
+            draw($input);
+            bindInput($input, id);
+        });
+    };
 });

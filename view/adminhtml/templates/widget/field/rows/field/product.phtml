@@ -14,38 +14,41 @@ $htmlName = $block->getData('htmlName');
 $fieldData = $block->getData('fieldData');
 $isModal = $block->getData('isModal');
 $isRequired = isset($fieldData['required']) && $fieldData['required'];
+$requiredClass = $isRequired ? 'required-entry _required valid' : '';
+/** The name of the field in the rows of the parameter (mage/template code for the row index) */
+$rowName = 'parameters[' . $escaper->escapeHtmlAttr($parameterName) . '][<%- rowIndex %>][' . $fieldName . ']';
 ?>
 <div class="admin__product-field">
 <button type="button" class="action-default scalable primary"
         <?php if ($isModal): ?>
-        id="<?= /** @noEscape */ "edit_{$fieldName}_button_{$htmlId}_{$fieldName}_<%- data.index %>"; ?>"
+        id="<?= /** @noEscape */ "edit_{$fieldName}_button_{$htmlId}_{$fieldName}_<%- rowIndex %>"; ?>"
         <?php else: ?>
-        id="<?= /** @noEscape */ "{$fieldName}_button_{$htmlId}_{$fieldName}_<%- data.index %>"; ?>"
+        id="<?= /** @noEscape */ "{$fieldName}_button_{$htmlId}_{$fieldName}_<%- rowIndex %>"; ?>"
         <?php endif; ?>>
     <span><?= $escaper->escapeHtml(__('Select Product'));?></span>
 </button>
 <input data-field="<?= /** @noEscape */ $fieldName; ?>"
         <?php if ($isModal): ?>
-        id="edit_<?= /** @noEscape */ "{$fieldName}_{$htmlId}_{$fieldName}_<%- data.index %>"; ?>"
-        data-name="parameters[<?= $parameterName; ?>][<%- data.index %>][<?= /** @noEscape */ $fieldName; ?>]"
+        id="edit_<?= /** @noEscape */ "{$fieldName}_{$htmlId}_{$fieldName}_<%- rowIndex %>"; ?>"
+        data-name="<?= /* @noEscape */ $rowName ?>"
         <?php else: ?>
-        id="<?= /** @noEscape */ "{$fieldName}_{$htmlId}_{$fieldName}_<%- data.index %>"; ?>"
+        id="<?= /** @noEscape */ "{$fieldName}_{$htmlId}_{$fieldName}_<%- rowIndex %>"; ?>"
         <?php endif; ?>
         data-type="<?= /** @noEscape */ $fieldData['type'] ?>"
-        name="<?= /** @noEscape */ $htmlName; ?>[<%- data.index %>][<?= /** @noEscape */ $fieldName; ?>]"
+        name="<?= /** @noEscape */ $htmlName; ?>[<%- rowIndex %>][<?= /** @noEscape */ $fieldName; ?>]"
         type="hidden"
-        value="<%- data.<?=  $fieldName; ?> %>"
+        value="<%- data.<?= /** @noEscape */ $fieldName; ?> %>"
         <?php if ($isRequired): ?>
         aria-invalid="false"
         <?php endif; ?>
-        class="product-input <?php if ($isRequired): ?>required-entry _required valid<?php endif; ?>" />
+        class="product-input <?= /* @noEscape */ $requiredClass ?>" />
 <div class="file-uploader-preview" style="display:none; padding: 10px;">
-    <div><strong class="preview-name"><%- data.<?= /** @noEscape */ $fieldName; ?>_name %></strong></div>
-    <div class="preview-sku"><%- data.<?= /** @noEscape */ $fieldName; ?>_sku %></div>
-    <img class="preview-image" width="75" style="padding-top: 10px;" src="<%- data.<?= /** @noEscape */ $fieldName; ?>_image %>" />
+    <div><strong class="preview-name"></strong></div>
+    <div class="preview-sku"></div>
+    <img class="preview-image" width="75" style="padding-top: 10px;" alt="" />
     <div class="actions">
-        <button type="button" class="action-remove" data-linked-input="parameters[<?= $parameterName; ?>][<%- data.index %>][<?= /** @noEscape */ $fieldName; ?>]">
-            <span><?= /** @noEscape */ $escaper->escapeJs(__('Delete product')); ?></span>
+        <button type="button" class="action-remove" data-linked-input="<?= /* @noEscape */ $rowName ?>">
+            <span><?= $escaper->escapeHtml(__('Delete product')); ?></span>
         </button>
     </div>
 </div>

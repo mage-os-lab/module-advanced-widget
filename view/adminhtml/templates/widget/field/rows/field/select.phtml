@@ -14,26 +14,42 @@ $htmlName = $block->getData('htmlName');
 $fieldData = $block->getData('fieldData');
 $isModal = $block->getData('isModal');
 $isRequired = isset($fieldData['required']) && $fieldData['required'];
+$requiredClass = $isRequired ? 'required-entry _required valid' : '';
+/** The name of the field in the rows of the parameter (mage/template code for the row index) */
+$rowName = 'parameters[' . $escaper->escapeHtmlAttr($parameterName) . '][<%- rowIndex %>][' . $fieldName . ']';
+/** A value as a JavaScript string inside the mage/template code below (no quote, tag or "%>" can end it) */
+$jsString = static fn ($value): string => str_replace('%', '\u0025', (string)json_encode(
+    (string)$value,
+    JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+));
 ?>
 <select data-field="<?= /** @noEscape */ $fieldName; ?>"
         <?php if ($isModal): ?>
-        id="<?= /** @noEscape */ "edit_select_{$htmlId}_{$fieldName}_<%- data.index %>"; ?>"
-        data-name="parameters[<?= $parameterName; ?>][<%- data.index %>][<?= /** @noEscape */ $fieldName; ?>]"
+        id="<?= /** @noEscape */ "edit_select_{$htmlId}_{$fieldName}_<%- rowIndex %>"; ?>"
+        data-name="<?= /* @noEscape */ $rowName ?>"
         <?php else: ?>
-        id="<?= /** @noEscape */ "select_{$htmlId}_{$fieldName}_<%- data.index %>"; ?>"
+        id="<?= /** @noEscape */ "select_{$htmlId}_{$fieldName}_<%- rowIndex %>"; ?>"
         <?php endif; ?>
         data-type="<?= /** @noEscape */ $fieldData['type'] ?>"
-        value="<%- data.<?= $fieldName; ?> %>"
-        name="<?= /** @noEscape */ $htmlName; ?>[<%- data.index %>][<?= /** @noEscape */ $fieldName; ?>]"
+        name="<?= /** @noEscape */ $htmlName; ?>[<%- rowIndex %>][<?= /** @noEscape */ $fieldName; ?>]"
         <?php if ($isRequired): ?>
         aria-invalid="false"
         <?php endif; ?>
-        class="widget-option select admin__control-select <?php if ($isRequired): ?>required-entry _required valid<?php endif; ?>">
-    <?php foreach ($fieldData['options'] as $value => $label): ?>
-        <option value="<?= /** @noEscape */ $value; ?>"
-        <% if(data.<?= $fieldName ?> == String(\'<?= $escaper->escapeJs($value); ?>\')){ %> selected="selected" <% } %>
-        >
-            <?= /** @noEscape */ $label; ?>
+        class="widget-option select admin__control-select <?= /* @noEscape */ $requiredClass ?>">
+    <?php foreach ($fieldData['options'] ?? [] as $value => $label): ?>
+        <?php /* an array is a group of options, by the label of the group */ ?>
+        <?php if (is_array($label)): ?>
+        <optgroup label="<?= $escaper->escapeHtmlAttr(__((string)$value)) ?>">
+        <?php endif; ?>
+        <?php foreach (is_array($label) ? $label : [$value => $label] as $optionValue => $optionLabel): ?>
+        <option value="<?= $escaper->escapeHtmlAttr((string)$optionValue) ?>"
+            <% if (String(data.<?= /** @noEscape */ $fieldName ?>) ===
+                <?= /* @noEscape */ $jsString($optionValue) ?>) { %>selected="selected"<% } %>>
+            <?= $escaper->escapeHtml(__((string)$optionLabel)) ?>
         </option>
+        <?php endforeach; ?>
+        <?php if (is_array($label)): ?>
+        </optgroup>
+        <?php endif; ?>
     <?php endforeach; ?>
 </select>

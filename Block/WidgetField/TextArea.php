@@ -11,9 +11,11 @@ class TextArea extends \Magento\Backend\Block\Template
 {
 
     /**
+     * Constructor
+     *
      * @param Context $context
      * @param Factory $elementFactory
-     * @param array $data
+     * @param array<string,mixed> $data
      */
     public function __construct(
         Context $context,
@@ -24,6 +26,8 @@ class TextArea extends \Magento\Backend\Block\Template
     }
 
     /**
+     * Replaces the parameter's field with a textarea
+     *
      * @param AbstractElement $element
      * @return AbstractElement
      */
@@ -37,23 +41,9 @@ class TextArea extends \Magento\Backend\Block\Template
             $input->addClass('required-entry');
         }
 
-        $element->setData('after_element_html', $this->_getAfterElementHtml() . $input->getElementHtml());
+        // the parameter's own field (a label) would show the value as text next to the textarea
+        $element->setValue(null);
+        $element->setData('after_element_html', $input->getElementHtml());
         return $element;
-    }
-
-    /**
-     * @return string
-     */
-    protected function _getAfterElementHtml(): string
-    {
-        $html = <<<HTML
-            <style>
-                .admin__field-control.control .control-value {
-                    display: none !important;
-                }
-            </style>
-        HTML;
-
-        return $html;
     }
 }

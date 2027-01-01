@@ -1,0 +1,28 @@
+{
+  "checked_at": "2027-01-01",
+  "skill_version": 2,
+  "target": "mage-os",
+  "areas": {
+    "identity": "pass",
+    "license": "pass",
+    "integrity": "pass",
+    "admin_ux": "pass",
+    "ci": "pass",
+    "static_analysis": "pass",
+    "tests": "pass",
+    "security": "pass",
+    "documentation": "pass",
+    "hygiene": "pass"
+  },
+  "decisions": {
+    "ci.lowest_version_testing": {
+      "choice": "test_floor",
+      "date": "2026-12-12",
+      "reason": "Composer constraints start at Magento 2.4.7 / PHP 8.2, the lowest version of the check-extension matrix (2.4.7-p10)",
+      "ask_again": "never"
+    }
+  },
+  "notes": [
+    "CI is .github/workflows/ci.yml: check-extension with PHPStan, unit and integration tests on, a job on the lowest version, and composer audit"
+  ]
+}

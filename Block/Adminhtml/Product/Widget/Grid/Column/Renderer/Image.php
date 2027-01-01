@@ -5,23 +5,24 @@ namespace MageOS\AdvancedWidget\Block\Adminhtml\Product\Widget\Grid\Column\Rende
 
 use Magento\Backend\Block\Context;
 use Magento\Backend\Block\Widget\Grid\Column\Renderer\AbstractRenderer;
-use Magento\Framework\DataObject;
 use Magento\Catalog\Helper\Image as ImageHelper;
-use Magento\Catalog\Api\ProductRepositoryInterface;
-use Magento\Framework\Exception\NoSuchEntityException;
+use Magento\Catalog\Model\Product;
+use Magento\Framework\DataObject;
 
+/**
+ * Thumbnail of a product in the product grid of the rows fields (the grid loads the thumbnail attribute, see Chooser)
+ */
 class Image extends AbstractRenderer
 {
-
     /**
+     * Constructor
+     *
      * @param Context $context
-     * @param ProductRepositoryInterface $productRepository
      * @param ImageHelper $imageHelper
-     * @param array $data
+     * @param array<string,mixed> $data
      */
     public function __construct(
-        protected Context $context,
-        protected ProductRepositoryInterface $productRepository,
+        Context $context,
         protected ImageHelper $imageHelper,
         array $data = []
     ) {
@@ -29,20 +30,22 @@ class Image extends AbstractRenderer
     }
 
     /**
-     * Render product image in the grid
+     * The thumbnail of the row's product (empty when it has none)
      *
      * @param DataObject $row
      * @return string
-     * @throws NoSuchEntityException
      */
     public function render(DataObject $row): string
     {
-        $productId = $row->getData('entity_id');
-        $product = $this->productRepository->getById($productId);
-        $imageUrl = $this->imageHelper->init($product, 'product_listing_thumbnail')->getUrl();
-        if (!$imageUrl) {
+        if (!$row instanceof Product) {
             return '';
         }
-        return '<img src="' . $imageUrl . '" width="75" height="75" alt="' . (string)$row->getName() . '"/>';
+        $imageUrl = (string)$this->imageHelper->init($row, 'product_listing_thumbnail')->getUrl();
+        if ($imageUrl === '') {
+            return '';
+        }
+
+        return '<img src="' . $this->escapeUrl($imageUrl) . '" width="75" height="75" alt="'
+            . $this->escapeHtmlAttr((string)$row->getName()) . '"/>';
     }
 }

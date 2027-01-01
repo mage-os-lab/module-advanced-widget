@@ -1,0 +1,58 @@
+<?php
+declare(strict_types=1);
+
+use Magento\Backend\Block\Template;
+use Magento\Framework\Escaper;
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+
+$fieldName = $block->getData('fieldName');
+$parameterName = $block->getData('parameterName');
+$htmlId = $block->getData('htmlId');
+$htmlName = $block->getData('htmlName');
+$fieldData = $block->getData('fieldData');
+$isModal = $block->getData('isModal');
+$isRequired = isset($fieldData['required']) && $fieldData['required'];
+$isLink = $fieldData['type'] === 'row';
+// the button of a link or of options has the name of the field
+$hasFieldLabel = $isLink || $fieldData['type'] === 'select';
+$buttonLabel = match (true) {
+    $hasFieldLabel => __('Select %1', __($fieldData['label'])),
+    $fieldData['type'] === 'product' => __('Select Products'),
+    $fieldData['type'] === 'image' => __('Add Image'),
+    !empty($fieldData['multiple']) => __('Select Categories'),
+    default => __('Select Category'),
+};
+$requiredClass = $isRequired ? 'required-entry _required valid' : '';
+/** The name of the field in the rows of the parameter (mage/template code for the row index) */
+$rowName = 'parameters[' . $escaper->escapeHtmlAttr($parameterName) . '][<%- rowIndex %>][' . $fieldName . ']';
+?>
+<div class="admin__selection-field">
+<button type="button" class="action-default scalable primary">
+    <span><?= $escaper->escapeHtml($buttonLabel); ?></span>
+</button>
+<input data-field="<?= /** @noEscape */ $fieldName; ?>"
+        <?php if ($isModal): ?>
+        id="edit_<?= /** @noEscape */ "{$fieldName}_{$htmlId}_{$fieldName}_<%- rowIndex %>"; ?>"
+        data-name="<?= /* @noEscape */ $rowName ?>"
+        <?php else: ?>
+        id="<?= /** @noEscape */ "{$fieldName}_{$htmlId}_{$fieldName}_<%- rowIndex %>"; ?>"
+        <?php endif; ?>
+        data-type="<?= /** @noEscape */ $fieldData['type'] ?>"
+        name="<?= /** @noEscape */ $htmlName; ?>[<%- rowIndex %>][<?= /** @noEscape */ $fieldName; ?>]"
+        <?php if ($hasFieldLabel): ?>
+        data-button-label="<?= $escaper->escapeHtmlAttr($buttonLabel) ?>"
+        <?php endif; ?>
+        <?php if ($isLink): ?>
+        data-source="<?= $escaper->escapeHtmlAttr($fieldData['source'] ?? '') ?>"
+        data-source-label="<?= $escaper->escapeHtmlAttr($fieldData['source_label'] ?? '') ?>"
+        <?php endif; ?>
+        type="hidden"
+        value="<%- data.<?= /** @noEscape */ $fieldName; ?> %>"
+        <?php if ($isRequired): ?>
+        aria-invalid="false"
+        <?php endif; ?>
+        class="widget-option selection-input <?= /* @noEscape */ $requiredClass ?>" />
+<ul class="mageos-selection-list"></ul>
+</div>

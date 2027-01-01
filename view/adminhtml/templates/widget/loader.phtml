@@ -1,0 +1,26 @@
+<?php
+declare(strict_types=1);
+
+use Magento\Backend\Block\Template;
+use Magento\Framework\Escaper;
+
+/**
+ * Shown where a field of a widget form will be until its scripts are loaded (js/loader.js removes it)
+ *
+ * The form can't be saved before that: the field has no inputs yet, so its saved value would be lost.
+ */
+
+/** @var Template $block */
+/** @var Escaper $escaper */
+
+$name = 'mageos_loader_' . bin2hex(random_bytes(8));
+?>
+<div class="mageos-loader" role="status"
+     data-error="<?= $escaper->escapeHtmlAttr(__('This field could not be loaded. Reload the page.')) ?>">
+    <div class="spinner"><?= /* @noEscape */ str_repeat('<span></span>', 8) ?></div>
+    <span class="mageos-loader-text"><?= $escaper->escapeHtml(__('Loading...')) ?></span>
+    <input type="hidden" class="required-entry" name="<?= /* @noEscape */ $name ?>" value=""
+           data-msg-required-entry="<?= $escaper->escapeHtmlAttr(
+               __('This field is still loading. Wait a moment, then save again.')
+           ) ?>" />
+</div>

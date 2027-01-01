@@ -14,20 +14,21 @@ $htmlName = $block->getData('htmlName');
 $fieldData = $block->getData('fieldData');
 $isModal = $block->getData('isModal');
 $isRequired = isset($fieldData['required']) && $fieldData['required'];
-$defaultColor = $fieldData['default'] ?? '#FFFFFF';
+$requiredClass = $isRequired ? 'required-entry _required valid' : '';
+/** The name of the field in the rows of the parameter (mage/template code for the row index) */
+$rowName = 'parameters[' . $escaper->escapeHtmlAttr($parameterName) . '][<%- rowIndex %>][' . $fieldName . ']';
 ?>
 <input data-field="<?= /** @noEscape */ $fieldName; ?>"
     <?php if ($isModal): ?>
-        id="<?= /** @noEscape */ "edit_colorpicker_{$htmlId}_{$fieldName}_<%- data.index %>"; ?>"
-        data-name="parameters[<?= $parameterName; ?>][<%- data.index %>][<?= /** @noEscape */ $fieldName; ?>]"
+        id="<?= /** @noEscape */ "edit_colorpicker_{$htmlId}_{$fieldName}_<%- rowIndex %>"; ?>"
+        data-name="<?= /* @noEscape */ $rowName ?>"
     <?php else: ?>
-        id="<?= /** @noEscape */ "colorpicker_{$htmlId}_{$fieldName}_<%- data.index %>"; ?>"
+        id="<?= /** @noEscape */ "colorpicker_{$htmlId}_{$fieldName}_<%- rowIndex %>"; ?>"
     <?php endif; ?>
        data-type="<?= /** @noEscape */ $fieldData['type'] ?>"
-       data-default="<?= $escaper->escapeHtmlAttr($defaultColor); ?>"
-       name="<?= /** @noEscape */ $htmlName; ?>[<%- data.index %>][<?= /** @noEscape */ $fieldName; ?>]"
-       value="<%- data.<?=  $fieldName; ?> %>"
+       name="<?= /** @noEscape */ $htmlName; ?>[<%- rowIndex %>][<?= /** @noEscape */ $fieldName; ?>]"
+       value="<%- data.<?= /** @noEscape */ $fieldName; ?> %>"
     <?php if ($isRequired): ?>
         aria-invalid="false"
     <?php endif; ?>
-       class="widget-option input-text admin__control-text <?php if ($isRequired): ?>required-entry _required valid<?php endif; ?>" />
+       class="widget-option input-text admin__control-text <?= /* @noEscape */ $requiredClass ?>" />

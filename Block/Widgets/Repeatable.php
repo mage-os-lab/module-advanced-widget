@@ -12,21 +12,10 @@ class Repeatable extends AbstractColumns implements BlockInterface
     /**
      * Fetches `conditions` containing serialized items then turns them into DataObjects
      *
-     * @return array
+     * @return DataObject[]
      */
     public function getRepeatableFields(): array
     {
-        $content = $this->getConditions();
-
-        if ($content && is_array($content)) {
-            return array_map(
-                function ($data) {
-                    return new DataObject($data);
-                },
-                $content
-            );
-        }
-
-        return $content;
+        return array_map(static fn (array $row): DataObject => new DataObject($row), $this->getConditions());
     }
 }

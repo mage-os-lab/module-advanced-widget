@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
 
-use Magento\Backend\Block\Template;
+use MageOS\AdvancedWidget\Block\Adminhtml\Renderer\Repeatable;
 use Magento\Framework\Escaper;
 
-/** @var Template $block */
+/** @var Repeatable $block */
 /** @var Escaper $escaper */
 
 $element = $block->getData('element');
@@ -13,45 +13,59 @@ $htmlName = $element->getName();
 $fields = $block->getData('fields');
 $parameterName = $block->getData('parameterName');
 ?>
-<form class="<?= /** @noEscape */ $htmlId; ?>">
+<form class="<?= $escaper->escapeHtmlAttr($htmlId) ?>">
     <div class="admin__fieldset">
         <?php foreach ($fields as $fieldName => $fieldData): ?>
-        <?php
-        $isRequired = isset($fieldData['required']) && $fieldData['required'];
-        ?>
+            <?php
+            $isRequired = isset($fieldData['required']) && $fieldData['required'];
+            $requiredClass = $isRequired ? 'required-entry _required valid' : '';
+            $rowName = 'parameters[' . $escaper->escapeHtmlAttr($parameterName) . ']'
+                . '[<%- rowIndex %>][' . $fieldName . ']';
+            ?>
         <div class="admin__field field <?= $isRequired ? ' required _required': ''; ?>">
             <label class="label admin__field-label">
-                <span><?= /** @noEscape */ $escaper->escapeJs($fieldData["label"]); ?></span>
+                <span><?= $escaper->escapeHtml(__($fieldData["label"])); ?></span>
             </label>
             <div class="admin__field-control control">
                 <?php if ($fieldData['type'] === 'text'): ?>
                 <input type="text"
                        data-type="<?= /** @noEscape */ $fieldData['type'] ?>"
                        name="<?= /** @noEscape */ $fieldName; ?>"
-                       data-name="parameters[<?= $parameterName; ?>][<%- data.index %>][<?= /** @noEscape */ $fieldName; ?>]"
-                       id="edit_<?= /** @noEscape */ "select_{$htmlId}_{$fieldName}_<%- data.index %>"; ?>"
+                       data-name="<?= /* @noEscape */ $rowName ?>"
+                       id="<?= /** @noEscape */ "edit_text_{$htmlId}_{$fieldName}_<%- rowIndex %>"; ?>"
                        value="<%- data.<?= /** @noEscape */ $fieldName; ?> %>"
                        <?php if ($isRequired): ?>
                        aria-invalid="false"
                        <?php endif; ?>
-                       class="widget-option input-text admin__control-text <?php if ($isRequired): ?>required-entry _required valid<?php endif; ?>"/>
+                       class="widget-option input-text admin__control-text <?= /* @noEscape */ $requiredClass ?>"/>
                 <?php endif; ?>
 
                 <?php if ($fieldData['type'] === 'textarea'): ?>
                 <textarea data-type="<?= /** @noEscape */ $fieldData['type'] ?>"
                           name="<?= /** @noEscape */ $fieldName; ?>"
-                          data-name="parameters[<?= $parameterName; ?>][<%- data.index %>][<?= /** @noEscape */ $fieldName; ?>]"
-                          id="edit_<?= /** @noEscape */ "select_{$htmlId}_{$fieldName}_<%- data.index %>"; ?>"
+                          data-name="<?= /* @noEscape */ $rowName ?>"
+                          id="<?= /** @noEscape */ "edit_textarea_{$htmlId}_{$fieldName}_<%- rowIndex %>"; ?>"
                           <?php if ($isRequired): ?>
                           aria-invalid="false"
                           <?php endif; ?>
-                          class="widget-option input-textarea admin__control-text <?php if ($isRequired): ?>required-entry _required valid<?php endif; ?>"><%- data.<?= /** @noEscape */ $fieldName; ?> %></textarea>
+                          class="widget-option input-textarea admin__control-text <?= /* @noEscape */ $requiredClass ?>"
+                ><%- data.<?= /** @noEscape */ $fieldName; ?> %></textarea>
                 <?php endif; ?>
 
-                <?= $block->addCustomField($fieldName, $fieldData['type'], $parameterName, $htmlId, $htmlName, $fieldData, true); ?>
+                <?= /* @noEscape */ $block->addCustomField(
+                    $fieldName,
+                    $fieldData['type'],
+                    $parameterName,
+                    $htmlId,
+                    $htmlName,
+                    $fieldData,
+                    true
+                ); ?>
 
                 <?php if (isset($fieldData["description"])): ?>
-                <div class="note admin__field-note"><?= /** @noEscape */ $escaper->escapeJs($fieldData["description"]); ?></div>
+                <div class="note admin__field-note">
+                    <?= /* @noEscape */ $block->escapeDescription($fieldData["description"]); ?>
+                </div>
                 <?php endif; ?>
             </div>
         </div>

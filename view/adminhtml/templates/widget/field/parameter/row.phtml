@@ -1,0 +1,23 @@
+<?php
+declare(strict_types=1);
+
+use MageOS\AdvancedWidget\Block\Adminhtml\Renderer\ParameterField;
+
+/** @var ParameterField $block */
+
+$element = $block->getData('element');
+?>
+<tr data-id="<%- rowIndex %>">
+    <td>
+        <?php foreach ($block->getData('fields') as $fieldName => $fieldData): ?>
+            <?= /* @noEscape */ $block->addCustomField(
+                $fieldName,
+                $fieldData['type'],
+                $block->getData('parameterName'),
+                $element->getHtmlId(),
+                $element->getName(),
+                $fieldData
+            ) ?>
+        <?php endforeach; ?>
+    </td>
+</tr>

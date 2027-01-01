@@ -12,9 +12,21 @@ use Magento\Framework\View\LayoutFactory;
 
 class Chooser extends \Magento\Backend\App\Action implements HttpPostActionInterface
 {
-    public const ADMIN_RESOURCE = 'MageOS_AdvancedWidget::widget_instance';
+    public const ADMIN_RESOURCE = 'Magento_Widget::widget_instance';
 
     /**
+     * Content > Widgets, or the CMS Widget element of mage-os/module-page-builder-widget (when it is installed)
+     *
+     * @return bool
+     */
+    protected function _isAllowed()
+    {
+        return parent::_isAllowed() || $this->_authorization->isAllowed('MageOS_PageBuilderWidget::widget');
+    }
+
+    /**
+     * Constructor
+     *
      * @param Context $context
      * @param RawFactory $resultRawFactory
      * @param LayoutFactory $layoutFactory

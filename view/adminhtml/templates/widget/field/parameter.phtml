@@ -1,0 +1,33 @@
+<?php
+declare(strict_types=1);
+
+use MageOS\AdvancedWidget\Block\Adminhtml\Renderer\ParameterField;
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Helper\SecureHtmlRenderer;
+
+/** @var ParameterField $block */
+/** @var Escaper $escaper */
+/** @var SecureHtmlRenderer $secureRenderer */
+
+$htmlId = $block->getElement()->getHtmlId();
+$id = bin2hex(random_bytes(8));
+$config = $block->getRowsConfig($id);
+$fieldId = json_encode((string)$htmlId, JSON_HEX_TAG | JSON_HEX_APOS | JSON_THROW_ON_ERROR);
+$configJson = json_encode(
+    $config,
+    JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR
+);
+$script = "require(['MageOS_AdvancedWidget/js/loader'], function (loader) {"
+    . " loader.start('MageOS_AdvancedWidget/js/parameter-field', {$configJson},"
+    . " '#repeatable_widget_' + {$fieldId}); });";
+?>
+<div class="mageos-parameter-field mageos-loading" id="repeatable_widget_<?= $escaper->escapeHtmlAttr($htmlId) ?>">
+    <?php /* Magento's script for <depends> hides the first input whose id contains the one of the parameter */ ?>
+    <div><input type="hidden" id="<?= $escaper->escapeHtmlAttr($htmlId) ?>_depends" /></div>
+    <table role="presentation">
+        <tbody id="<?= $escaper->escapeHtmlAttr($htmlId) ?>_container"></tbody>
+    </table>
+    <?= /* @noEscape */ $block->getLoaderHtml() ?>
+</div>
+<?= /* @noEscape */ $block->getFieldFormHtml($id, $config['components']) ?>
+<?= /* @noEscape */ $secureRenderer->renderTag('script', [], $script, false) ?>

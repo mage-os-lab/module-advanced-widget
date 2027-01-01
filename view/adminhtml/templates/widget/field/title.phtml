@@ -1,9 +1,11 @@
 <?php
+declare(strict_types=1);
 
-use Magento\Backend\Block\Widget\Form\Renderer\Fieldset\Element;
+use MageOS\AdvancedWidget\Block\WidgetField\Title;
 use Magento\Framework\Escaper;
 
-/** @var Element $block  */
+/** @var Title $block */
 /** @var Escaper $escaper */
 ?>
-<?= /** @noEscape */ $block->getElement()->getNote()->getText(); ?>
+<?php // the description of the parameter (translated by the widget form), may contain HTML ?>
+<?= /** @noEscape */ (string)$block->getElement()->getNote(); ?>
