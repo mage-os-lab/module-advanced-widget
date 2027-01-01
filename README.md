@@ -159,7 +159,8 @@ Shows a [row field type](#row-field-types) as a single parameter, outside of the
 
 - `field` takes the keys of a row field: `type`, `multiple`, `searchable`, `options`, `source_model`, `default`, `validate`,
   `validate_message`, `depends_on`, `source` and `source_label`. The label, the description and `required` are those of the parameter.
-- `default` is the value in a new widget. Magento doesn't allow `<value>` in a parameter with a `<block>`.
+- `default` is the value in a new widget: `xsi:type="boolean"` for a `toggle`, `xsi:type="array"` for a field with `multiple`. Magento
+  doesn't allow `<value>` in a parameter with a `<block>`.
 - To show the parameter only for some values of another one, use Magento's `<depends>` (not `visible_if`): while it is hidden it isn't
   required and isn't saved.
 - `depends_on` is the name of another parameter of the widget: one with this block, or a `select` of Magento. The options depend on

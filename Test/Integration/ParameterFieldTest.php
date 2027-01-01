@@ -14,6 +14,7 @@ use Magento\Framework\View\LayoutInterface;
 use Magento\TestFramework\Fixture\AppArea;
 use Magento\TestFramework\Helper\Bootstrap;
 use Magento\Widget\Block\Adminhtml\Widget\Options;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -86,6 +87,52 @@ class ParameterFieldTest extends TestCase
         $options->setData('widget_values', ['title' => 'Saved']);
         $saved = $this->element($field, '', false, $options);
         $this->assertSame('', $this->configOf($saved)['rows'][0]['target']);
+    }
+
+    /**
+     * Test a default is the stored value of the field: widget.xml gives a boolean as text, and several values as a list
+     *
+     * @param array<string, mixed> $field
+     * @param string $expected
+     * @dataProvider defaults
+     */
+    #[DataProvider('defaults')]
+    public function testTheDefaultAsWidgetXmlGivesIt(array $field, string $expected): void
+    {
+        $options = Bootstrap::getObjectManager()->create(Options::class);
+        $new = $this->configOf($this->element($field, '', false, $options));
+        $this->assertSame($expected, $new['rows'][0]['target']);
+
+        // switched off or cleared, and opened again
+        $options->setData('widget_values', ['title' => 'Saved', 'target' => '0']);
+        $off = $this->configOf($this->element($field, '0', false, $options));
+        $this->assertSame('0', $off['rows'][0]['target']);
+        $options->setData('widget_values', ['title' => 'Saved']);
+        $cleared = $this->configOf($this->element($field, '', false, $options));
+        $this->assertSame('', $cleared['rows'][0]['target']);
+    }
+
+    /**
+     * Defaults and the values they are stored as
+     *
+     * @return array<string, array{array<string, mixed>, string}>
+     */
+    public static function defaults(): array
+    {
+        $select = ['type' => 'select', 'options' => ['red' => 'Red', 'blue' => 'Blue', 'true' => 'Yes']];
+
+        return [
+            'toggle, text true' => [['type' => 'toggle', 'default' => 'true'], '1'],
+            'toggle, text false' => [['type' => 'toggle', 'default' => 'false'], '0'],
+            'toggle, true' => [['type' => 'toggle', 'default' => true], '1'],
+            'toggle, false' => [['type' => 'toggle', 'default' => false], '0'],
+            'toggle, 1' => [['type' => 'toggle', 'default' => '1'], '1'],
+            'toggle, none' => [['type' => 'toggle'], ''],
+            'list' => [$select + ['multiple' => 'true', 'default' => ['a' => 'red', 'b' => 'blue']], 'red,blue'],
+            'empty list' => [$select + ['multiple' => 'true', 'default' => []], ''],
+            'list as text' => [$select + ['multiple' => 'true', 'default' => 'red,blue'], 'red,blue'],
+            'an option called true' => [$select + ['default' => 'true'], 'true'],
+        ];
     }
 
     /**

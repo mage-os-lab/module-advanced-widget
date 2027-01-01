@@ -269,7 +269,7 @@ class Repeatable extends Template implements FormElementRenderer
         foreach ($this->getRows() ?: [] as $fieldName => $field) {
             $value = $field['default'] ?? '';
             if ($value !== '' && ($field['type'] ?? null) !== 'colorpicker') {
-                $row[(string)$fieldName] = implode(',', array_map($this->toValue(...), (array)$value));
+                $row[(string)$fieldName] = $this->toDefaultValue($value);
             }
         }
 
@@ -311,6 +311,17 @@ class Repeatable extends Template implements FormElementRenderer
         }
 
         return $color;
+    }
+
+    /**
+     * The `default` of a field as it is stored: several values are separated by commas
+     *
+     * @param mixed $default
+     * @return string
+     */
+    protected function toDefaultValue(mixed $default): string
+    {
+        return implode(',', array_map($this->toValue(...), (array)$default));
     }
 
     /**

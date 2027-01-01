@@ -48,10 +48,7 @@ class Field extends Template
      */
     public function prepareElementHtml(AbstractElement $element): AbstractElement
     {
-        $field = (array)$this->getData('field');
-        foreach (array_intersect(self::FLAGS, array_keys($field)) as $flag) {
-            $field[$flag] = filter_var($field[$flag], FILTER_VALIDATE_BOOLEAN);
-        }
+        $field = $this->readBooleans((array)$this->getData('field'));
         $field['label'] = (string)$element->getData('label');
         $field['required'] = (bool)$element->getData('required');
 
@@ -63,6 +60,27 @@ class Field extends Template
         $element->setData('after_element_html', $html);
 
         return $element;
+    }
+
+    /**
+     * The definition of a field with real booleans: widget.xml gives `true` and `false` as text
+     *
+     * The default of other types is left as it is, "true" can be one of their options.
+     *
+     * @param array<string,mixed> $field
+     * @return array<string, mixed>
+     */
+    private function readBooleans(array $field): array
+    {
+        $keys = self::FLAGS;
+        if (($field['type'] ?? null) === 'toggle' && ($field['default'] ?? '') !== '') {
+            $keys[] = 'default';
+        }
+        foreach (array_intersect($keys, array_keys($field)) as $key) {
+            $field[$key] = filter_var($field[$key], FILTER_VALIDATE_BOOLEAN);
+        }
+
+        return $field;
     }
 
     /**
@@ -85,13 +103,13 @@ class Field extends Template
                 continue;
             }
             $helper = $parameter->getData('helper_block');
-            $definition = $helper instanceof DataObject ? (array)$helper->getData('field') : [];
+            $definition = $this->readBooleans($helper instanceof DataObject ? (array)$helper->getData('field') : []);
             $values = $options->getData('widget_values');
 
             return [
                 'label' => (string)$parameter->getData('label'),
                 'multiple' => $parameter->getData('type') === 'multiselect'
-                    || filter_var($definition['multiple'] ?? false, FILTER_VALIDATE_BOOLEAN),
+                    || !empty($definition['multiple']),
                 'default' => $definition['default'] ?? $parameter->getData('value'),
                 'value' => is_array($values) ? $values[$name] ?? '' : '',
             ];

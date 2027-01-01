@@ -52,12 +52,16 @@ class ParameterField extends Repeatable
             );
         }
         $this->setData('rows', [$name => $field]);
-        $default = $type === 'colorpicker' ? $this->getDefaultColor($field) : $field['default'] ?? '';
+        $default = $type === 'colorpicker'
+            ? $this->getDefaultColor($field)
+            : $this->toDefaultValue($field['default'] ?? '');
         $value = $this->isNewWidget($element) ? $default : $element->getData('value');
         $row = [$name => is_scalar($value) ? (string)$value : ''];
         if ($parentField !== null) {
             // for the names of the saved options
-            $parentValue = $parentField[$this->isNewWidget($element) ? 'default' : 'value'] ?? '';
+            $parentValue = $this->isNewWidget($element)
+                ? $this->toDefaultValue($parentField['default'] ?? '')
+                : $parentField['value'] ?? '';
             $row[(string)$field['depends_on']] = is_scalar($parentValue) ? (string)$parentValue : '';
         }
         $this->element->setData('value', [$row]);
