@@ -14,6 +14,7 @@ class LinkParserTest extends TestCase
      *
      * @param mixed $value
      * @param array<string, mixed>|null $link
+     * @dataProvider links
      */
     #[DataProvider('links')]
     public function testParse(mixed $value, ?array $link): void

@@ -5,12 +5,12 @@ namespace MageOS\AdvancedWidget\Test\Integration;
 
 use MageOS\AdvancedWidget\Model\CacheTags;
 use MageOS\AdvancedWidget\Model\PageList;
+use MageOS\AdvancedWidget\Test\Integration\Fixture\CmsPage;
 use MageOS\AdvancedWidget\ViewModel\LinkData;
 use Magento\Catalog\Model\Product\Attribute\Source\Status;
 use Magento\Catalog\Model\Product\Visibility;
 use Magento\Catalog\Test\Fixture\Category as CategoryFixture;
 use Magento\Catalog\Test\Fixture\Product as ProductFixture;
-use Magento\Cms\Test\Fixture\Page as PageFixture;
 use Magento\Framework\App\Area;
 use Magento\Framework\DataObject;
 use Magento\TestFramework\Fixture\AppArea;
@@ -37,8 +37,8 @@ class LinkDataTest extends TestCase
         DataFixture(ProductFixture::class, ['visibility' => Visibility::VISIBILITY_NOT_VISIBLE], 'hiddenProduct'),
         DataFixture(CategoryFixture::class, ['url_key' => 'mageos-aw-link-category'], 'category'),
         DataFixture(CategoryFixture::class, ['is_active' => false], 'disabledCategory'),
-        DataFixture(PageFixture::class, ['identifier' => 'mageos-aw-link-page', 'title' => 'AW link page'], 'page'),
-        DataFixture(PageFixture::class, ['active' => false], 'disabledPage'),
+        DataFixture(CmsPage::class, ['identifier' => 'mageos-aw-link-page', 'title' => 'AW link page'], 'page'),
+        DataFixture(CmsPage::class, ['is_active' => false], 'disabledPage'),
     ]
     public function testLinksToEntities(): void
     {
@@ -71,6 +71,7 @@ class LinkDataTest extends TestCase
      *
      * @param string $url
      * @param string $expected %s is the URL of the store
+     * @dataProvider typedUrls
      */
     #[DataProvider('typedUrls')]
     public function testTypedUrls(string $url, string $expected): void

@@ -40,6 +40,7 @@ class FieldOptionsTest extends TestCase
      * Test a request can't name a class, or use something else that was encrypted with the key of the shop
      *
      * @param string $token
+     * @dataProvider invalidTokens
      */
     #[DataProvider('invalidTokens')]
     public function testOnlyATokenOfTheModuleIsAccepted(string $token): void

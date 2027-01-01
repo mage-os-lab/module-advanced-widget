@@ -304,6 +304,7 @@ class RowsFieldTest extends TestCase
      *
      * @param array<string,mixed> $parent
      * @param string $message
+     * @dataProvider invalidParents
      */
     #[DataProvider('invalidParents')]
     public function testAFieldWithAnInvalidParent(array $parent, string $message): void
