@@ -50,9 +50,7 @@ class Image extends Template
             [
                 'target_element_id' => $element->getId(),
                 'type' => 'image',
-                WidgetFieldRequest::PARAM => WidgetFieldRequest::VALUE,
-                '_query' => WidgetFieldRequest::MEDIA_BROWSER_QUERY,
-            ]
+            ] + WidgetFieldRequest::MEDIA_BROWSER_PARAMS
         );
 
         /** @var Button $chooser */

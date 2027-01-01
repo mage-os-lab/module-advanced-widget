@@ -165,6 +165,7 @@ A major version: widget templates and code built on 1.x may need changes (see "U
   translated as well.
 - A title section (`Renderer\Title`) printed the untranslated description.
 - The media gallery URL of image fields got a second `?` when the admin URL had a query already.
+- Opening the media gallery of an image field gave a script error, and the gallery did not get its start folder from the URL.
 - `getConditions()` / `getRepeatableFields()` (rows of 1.0) stopped the page on a value that can't be decoded; they now
   give no rows and log a warning, like `getRepeatableField()`.
 - `stripTags()` ignored its `$allowHtmlEntities` argument.

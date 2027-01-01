@@ -178,9 +178,7 @@ class Repeatable extends Template implements FormElementRenderer
             [
                 'target_element_id' => '__target_element_id__',
                 'type' => 'file',
-                WidgetFieldRequest::PARAM => WidgetFieldRequest::VALUE,
-                '_query' => WidgetFieldRequest::MEDIA_BROWSER_QUERY,
-            ]
+            ] + WidgetFieldRequest::MEDIA_BROWSER_PARAMS
         );
     }
 

@@ -14,10 +14,17 @@ class WidgetFieldRequest
     public const VALUE = '1';
 
     /**
-     * Query of the media gallery URL of a widget field: opened as an AJAX dialog, in the "wysiwyg" folder (base64 as
-     * Magento encodes folder paths)
+     * Parameters of the media gallery URL of a widget field: opened as an AJAX dialog, in the "wysiwyg" folder (base64
+     * as Magento encodes folder paths)
+     *
+     * The folder is in the path, as in Magento's own gallery URLs: mage/adminhtml/browser.js doesn't find it right
+     * after the "?", where the sorted query would have it.
      */
-    public const MEDIA_BROWSER_QUERY = ['isAjax' => 'true', 'current_tree_path' => 'd3lzaXd5Zw--'];
+    public const MEDIA_BROWSER_PARAMS = [
+        self::PARAM => self::VALUE,
+        'current_tree_path' => 'd3lzaXd5Zw--',
+        '_query' => ['isAjax' => 'true'],
+    ];
 
     /**
      * Whether the request comes from an image field of a widget
