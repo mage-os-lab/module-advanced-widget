@@ -51,7 +51,7 @@ class Field extends Template
      */
     public function prepareElementHtml(AbstractElement $element): AbstractElement
     {
-        $field = $this->readDefinition((array)$this->getData('field'));
+        $field = $this->readDefinition((array)$this->getData('field'), $element);
         $field['label'] = (string)$element->getData('label');
         $field['required'] = (bool)$element->getData('required');
 
@@ -72,9 +72,11 @@ class Field extends Template
      * not read as a boolean, "true" can be one of their options.
      *
      * @param array<string,mixed> $field
+     * @param AbstractElement $element
      * @return array<string, mixed>
+     * @throws LocalizedException
      */
-    private function readDefinition(array $field): array
+    private function readDefinition(array $field, AbstractElement $element): array
     {
         $field = array_map(
             fn (mixed $value): mixed => is_array($value) ? $this->restoreZeros($value) : $value,
@@ -84,7 +86,7 @@ class Field extends Template
         if (($field['type'] ?? null) === 'toggle' && ($field['default'] ?? '') !== '') {
             $keys[] = 'default';
         } elseif (($field['default'] ?? null) === []) {
-            $field['default'] = $this->isZeroDefault($field) ? '0' : '';
+            $field['default'] = $this->isZeroDefault($field, $element) ? '0' : '';
         }
         foreach (array_intersect($keys, array_keys($field)) as $key) {
             $field[$key] = filter_var($field[$key], FILTER_VALIDATE_BOOLEAN);
@@ -114,20 +116,31 @@ class Field extends Template
     /**
      * Whether an empty default was "0": only a field with one value that has this option, else it was left empty
      *
+     * The options of a field with `depends_on` are those for the default of the other field.
+     *
      * @param array<string,mixed> $field
+     * @param AbstractElement $element
      * @return bool
+     * @throws LocalizedException
      */
-    private function isZeroDefault(array $field): bool
+    private function isZeroDefault(array $field, AbstractElement $element): bool
     {
         if (($field['type'] ?? null) !== 'select' || filter_var($field['multiple'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
             return false;
         }
 
-        return $this->fieldOptions->isDependent($field) || in_array(
-            '0',
-            array_column($this->fieldOptions->toList($this->fieldOptions->getOptions($field)), 'id'),
-            true
-        );
+        if ($this->fieldOptions->isDependent($field)) {
+            $parentDefault = $this->getParentField($element, $field)['default'] ?? '';
+            $parentDefault = is_bool($parentDefault) ? (int)$parentDefault : $parentDefault;
+            $options = $this->fieldOptions->getDependentOptions(
+                (string)$field['source_model'],
+                is_scalar($parentDefault) ? (string)$parentDefault : ''
+            );
+        } else {
+            $options = $this->fieldOptions->getOptions($field);
+        }
+
+        return in_array('0', array_column($this->fieldOptions->toList($options), 'id'), true);
     }
 
     /**
@@ -150,7 +163,10 @@ class Field extends Template
                 continue;
             }
             $helper = $parameter->getData('helper_block');
-            $definition = $this->readDefinition($helper instanceof DataObject ? (array)$helper->getData('field') : []);
+            $definition = $this->readDefinition(
+                $helper instanceof DataObject ? (array)$helper->getData('field') : [],
+                $element
+            );
             $values = $options->getData('widget_values');
 
             return [

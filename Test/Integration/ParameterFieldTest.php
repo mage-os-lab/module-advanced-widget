@@ -5,6 +5,7 @@ namespace MageOS\AdvancedWidget\Test\Integration;
 
 use MageOS\AdvancedWidget\Block\WidgetField\Field;
 use MageOS\AdvancedWidget\Model\Source\ProductAttributeValues;
+use MageOS\AdvancedWidget\Test\Integration\Fixture\DependentZeroOptions;
 use Magento\Catalog\Block\Product\Widget\NewWidget;
 use Magento\Framework\App\Area;
 use Magento\Framework\Data\Form;
@@ -186,6 +187,23 @@ class ParameterFieldTest extends TestCase
     }
 
     /**
+     * Test an empty default of a field that depends on another one is "0" only when that is one of its options
+     */
+    public function testAnEmptyDefaultOfADependentField(): void
+    {
+        $xml = '<item name="type">select</item><item name="source_model">' . DependentZeroOptions::class . '</item>'
+            . '<item name="default"/><item name="depends_on">%s</item>';
+        $options = Bootstrap::getObjectManager()->create(Options::class);
+        $options->setData('widget_type', NewWidget::class);
+
+        // the default of "display_type" is "all_products", "products_count" has another one
+        foreach (['display_type' => '0', 'products_count' => ''] as $parent => $expected) {
+            $element = $this->element($this->readXml(sprintf($xml, $parent)), '', false, $options);
+            $this->assertSame($expected, $this->configOf($element)['rows'][0]['target'], $parent);
+        }
+    }
+
+    /**
      * Test an option with the label "0" is offered
      */
     public function testAnOptionCalledZero(): void
@@ -295,6 +313,19 @@ class ParameterFieldTest extends TestCase
         $this->expectException(LocalizedException::class);
         $this->expectExceptionMessage('The row field "target" depends on "nothing", which doesn\'t exist.');
         $this->element($field, '', false, $options);
+    }
+
+    /**
+     * Test Magento's script finds the folder in the URL of the media gallery
+     */
+    public function testTheFolderOfTheMediaGallery(): void
+    {
+        $url = $this->configOf($this->element(['type' => 'image'], ''))['uploadImageUrl'];
+
+        // mage/adminhtml/browser.js, setPathId()
+        $this->assertSame(1, preg_match('~(&|/|%26)current_tree_path(=|/)(.+?)(/|$)~', $url, $match), $url);
+        $this->assertSame('d3lzaXd5Zw--', $match[3]);
+        $this->assertStringContainsString('isAjax=true', $url);
     }
 
     /**
