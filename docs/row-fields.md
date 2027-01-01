@@ -36,6 +36,8 @@ Rules for a component:
 - Set the modal's values on `mageos_row_modal_edit_<htmlId>`, before the modal opens. The call with `isModal` comes after
   the opening animation and would overwrite what was entered meanwhile.
 - Register listeners on `window` once per table.
+- Find the input of a row with `control.getRowInput(index, field)`, not by its name in the whole page: "Insert Widget" keeps the
+  form of the widget type chosen before, which can have a parameter with the same name.
 - Trigger `change` on the input when its value changes: `visible_if` listens to it.
 - Don't use the class `action-delete` inside a row: `rows.js` deletes the row on a click on it.
 

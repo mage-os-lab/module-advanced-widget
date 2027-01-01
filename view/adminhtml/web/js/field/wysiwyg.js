@@ -26,7 +26,7 @@ define([
                 var detail = values.detail;
 
                 (controls[htmlId].wysiwygFields || []).forEach(function (name) {
-                    var $input = $('[name="parameters[' + detail.parameterName + '][' + detail.index + '][' + name + ']"]'),
+                    var $input = controls[htmlId].getRowInput(detail.index, name),
                         editor = $input.length ? tinyMCE.get($input.attr('id')) : null;
 
                     if (detail[name] === undefined || !$input.length) {

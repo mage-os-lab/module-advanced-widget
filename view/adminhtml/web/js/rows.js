@@ -210,6 +210,18 @@ define([
             nextIndex: 0,
 
             /**
+             * For custom field components: "Insert Widget" keeps the form of the widget type chosen before, so the page can
+             * have other inputs with the same name
+             *
+             * @param {Number|String} index
+             * @param {String} field
+             * @returns {jQuery} the input of a field of a row in this table
+             */
+            getRowInput: function (index, field) {
+                return rowInput(config.parameterName, index, field);
+            },
+
+            /**
              * @param {Object} [values] the stored values of the row
              */
             addItem: function (values) {
