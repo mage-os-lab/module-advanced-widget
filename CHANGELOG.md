@@ -123,6 +123,7 @@ A major version: widget templates and code built on 1.x may need changes (see "U
 ### Fixed
 - "Insert Widget": saving "Edit Row" also changed the images and WYSIWYG texts of a widget type chosen before in the dialog, when
   both have a rows parameter with the same name.
+- The unit tests can run on their own (`composer install`, `vendor/bin/phpunit`), as the README says.
 - "Edit Row" could not be opened with the keyboard: its gear was an `<i>` that only reacted to clicks. It is a button now.
 - All rows of a parameter were lost on save when one text had about 8,000 characters or more. Rows that can't be encoded now
   stop the save with an error.
